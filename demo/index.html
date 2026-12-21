@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+<title>Wortspur · 德语输入体验</title>
+<link rel="icon" href="../assets/AppIcon.png">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<header><div><img src="../assets/AppIcon.png" width="30" height="30" alt="">Wortspur</div><span>离线体验　·　仅在本页</span></header>
+<main>
+<h1>试着写一句德语</h1>
+<p class="intro">想不起的词，先用拼音、中文或英语。点一下候选，就能接着写。</p>
+<nav aria-label="换个例子">
+<button data-text="Ich möchte einen Termin ">约时间</button>
+<button data-text="Ich fahre mit huoche">坐火车</button>
+<button data-text="Ich bin 饿">说感受</button>
+<button data-text="Ich habe gestern gegangen.">改语法</button>
+<button data-text="Ich bin mit dem Zug gefahren." data-select="gefahren">查词形</button>
+</nav>
+<section class="paper" aria-label="输入体验">
+<div class="tools"><label for="write">写作区</label><button id="undo" hidden>撤销</button><button id="clear">清空</button></div>
+<textarea lang="de" rows="2" id="write" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="Ich fahre mit huoche"></textarea>
+<div id="panel" hidden>
+<div id="choices" aria-label="候选词"></div>
+<div class="action"><span id="why"></span><button id="detail" hidden aria-expanded="false" aria-controls="reading">看例句</button><button id="more" hidden>更多</button></div>
+<div id="reading" hidden><strong id="head"></strong><p id="sense" lang="de"></p><blockquote><span id="example" lang="de"></span><br><small id="zh"></small></blockquote></div>
+</div>
+<div class="action" id="idle"><span id="info" role="status">选中单词看原形，选中短句检查语法。</span><button id="review" hidden>回想一下</button></div>
+</section>
+<section class="paper" id="quiz" aria-labelledby="prompt" hidden>
+<div class="tools"><span>回想刚才的用法</span><button id="close">回到写作</button></div>
+<h2 id="prompt"></h2>
+<label for="answer" id="task"></label>
+<div class="response"><input id="answer" autocomplete="off" spellcheck="false" lang="de"><button id="check">核对</button></div>
+<div class="action"><span id="feedback" role="status"></span><button id="reveal">看答案</button></div>
+</section>
+<p class="note">这是输入法的网页演示。练习记录在刷新后清空。安装 Windows 版后，可在支持的应用中使用候选栏和完整离线词典。</p>
+<noscript>请在允许 JavaScript 的浏览器中打开本地体验页。</noscript>
+</main>
+<script src="../app/lexicon.js"></script>
+<script src="../app/grammar.js"></script>
+<script src="../app/lookup.js"></script>
+<script src="../app/memory.js"></script>
+<script src="../core/keyboard.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+{
+  "mode": "candidate",
+  "cadenceMs": 95,
+  "dllSha256": "3236c9d5de886c0a8a13b96a0c0457955f118e0b4aa78c77db9e84a8a5b443c4",
+  "method": "Same-schedule x64 RichEdit WM_CHAR, repaint and immediate queue drain. Pooled median, other quantiles at floor((n-1)*q). No hardware, desktop presentation, composition or user response time.",
+  "all": {
+    "wortspur": {
+      "n": 1708,
+      "p50": 6.5355,
+      "p95": 145.612,
+      "p99": 207.748,
+      "maximum": 386.873,
+      "over40": 258,
+      "over93": 192,
+      "medianThreadCycles": 8697482.0
+    },
+    "pinyin": {
+      "n": 1708,
+      "p50": 5.939,
+      "p95": 134.281,
+      "p99": 190.572,
+      "maximum": 352.76,
+      "over40": 279,
+      "over93": 195,
+      "medianThreadCycles": 7157302.0
+    },
+    "medianStartSkew": 0.175,
+    "p95StartSkew": 27.238,
+    "medianPairedDelta": 0.4845,
+    "bothOver40": 247
+  },
+  "within15ms": {
+    "wortspur": {
+      "n": 1254,
+      "p50": 6.768,
+      "p95": 143.65,
+      "p99": 212.106,
+      "maximum": 386.873,
+      "over40": 156,
+      "over93": 119,
+      "medianThreadCycles": 8496366.5
+    },
+    "pinyin": {
+      "n": 1254,
+      "p50": 6.177,
+      "p95": 126.096,
+      "p99": 185.238,
+      "maximum": 352.76,
+      "over40": 155,
+      "over93": 114,
+      "medianThreadCycles": 6978346.5
+    },
+    "medianStartSkew": 0.071,
+    "p95StartSkew": 8.994,
+    "medianPairedDelta": 0.512,
+    "bothOver40": 154
+  },
+  "runs": [
+    {
+      "wortspur": {
+        "n": 427,
+        "p50": 6.441,
+        "p95": 131.06,
+        "p99": 185.504,
+        "maximum": 386.873,
+        "over40": 59,
+        "over93": 41,
+        "medianThreadCycles": 8604634
+      },
+      "pinyin": {
+        "n": 427,
+        "p50": 5.96,
+        "p95": 127.272,
+        "p99": 174.804,
+        "maximum": 352.76,
+        "over40": 64,
+        "over93": 43,
+        "medianThreadCycles": 7076281
+      },
+      "medianStartSkew": 0.131,
+      "p95StartSkew": 24.655,
+      "medianPairedDelta": 0.504,
+      "bothOver40": 57
+    },
+    {
+      "wortspur": {
+        "n": 427,
+        "p50": 6.64,
+        "p95": 157.933,
+        "p99": 226.834,
+        "maximum": 360.379,
+        "over40": 61,
+        "over93": 47,
+        "medianThreadCycles": 8588761
+      },
+      "pinyin": {
+        "n": 427,
+        "p50": 6.135,
+        "p95": 140.287,
+        "p99": 190.572,
+        "maximum": 218.95,
+        "over40": 70,
+        "over93": 49,
+        "medianThreadCycles": 7220949
+      },
+      "medianStartSkew": 0.107,
+      "p95StartSkew": 23.086,
+      "medianPairedDelta": 0.398,
+      "bothOver40": 59
+    },
+    {
+      "wortspur": {
+        "n": 427,
+        "p50": 5.293,
+        "p95": 100.164,
+        "p99": 161.09,
+        "maximum": 206.377,
+        "over40": 37,
+        "over93": 24,
+        "medianThreadCycles": 8206599
+      },
+      "pinyin": {
+        "n": 427,
+        "p50": 4.725,
+        "p95": 99.441,
+        "p99": 144.986,
+        "maximum": 209.571,
+        "over40": 40,
+        "over93": 23,
+        "medianThreadCycles": 6671961
+      },
+      "medianStartSkew": 15.024,
+      "p95StartSkew": 18.109,
+      "medianPairedDelta": 0.482,
+      "bothOver40": 35
+    },
+    {
+      "wortspur": {
+        "n": 427,
+        "p50": 7.627,
+        "p95": 160.146,
+        "p99": 212.545,
+        "maximum": 300.486,
+        "over40": 101,
+        "over93": 80,
+        "medianThreadCycles": 9488462
+      },
+      "pinyin": {
+        "n": 427,
+        "p50": 7.193,
+        "p95": 157.643,
+        "p99": 218.68,
+        "maximum": 329.659,
+        "over40": 105,
+        "over93": 80,
+        "medianThreadCycles": 7969993
+      },
+      "medianStartSkew": 0.164,
+      "p95StartSkew": 45.351,
+      "medianPairedDelta": 0.557,
+      "bothOver40": 96
+    }
+  ]
+}

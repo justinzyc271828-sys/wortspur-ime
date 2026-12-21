@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.tsv text eol=lf
+*.ps1 text eol=lf
+*.rc text eol=lf
+*.png binary
+*.ico binary
+*.gz binary
+*.pdf binary
+*.zip binary
+*.wsg binary
+# Keep the trailing empty sense-ID column and upstream source bytes intact.
+data/readings.tsv whitespace=-blank-at-eol
+vendor/quickjs/** -text -whitespace

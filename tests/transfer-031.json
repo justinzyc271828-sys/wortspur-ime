@@ -1,0 +1,129 @@
+{
+ "repair": [
+  [
+   "Im Sommer wir fahren oft ans Meer.",
+   "Im Sommer fahren wir oft ans Meer."
+  ],
+  [
+   "Vor der Tür ein Paket liegt.",
+   "Vor der Tür liegt ein Paket."
+  ],
+  [
+   "Warum du bist so müde?",
+   "Warum bist du so müde?"
+  ],
+  [
+   "Wie lange ihr müsst noch warten?",
+   "Wie lange müsst ihr noch warten?"
+  ],
+  [
+   "Ich hoffe, dass du hast morgen Zeit.",
+   "Ich hoffe, dass du morgen Zeit hast."
+  ],
+  [
+   "Er geht früh ins Bett, weil er muss früh aufstehen.",
+   "Er geht früh ins Bett, weil er früh aufstehen muss."
+  ],
+  [
+   "Wenn ich habe Zeit, rufe ich dich an.",
+   "Wenn ich Zeit habe, rufe ich dich an."
+  ],
+  [
+   "Letzte Woche wir sind nach Köln gefahren.",
+   "Letzte Woche sind wir nach Köln gefahren."
+  ],
+  [
+   "Sie fragt, ob ich habe schon bezahlt.",
+   "Sie fragt, ob ich schon bezahlt habe."
+  ],
+  [
+   "Heute Abend ich will meine Eltern besuchen.",
+   "Heute Abend will ich meine Eltern besuchen."
+  ]
+ ],
+ "quiet": [
+  "Da kommt ja schon der Bus!",
+  "Mir ist heute ein Glas runtergefallen.",
+  "Das hat dir doch niemand gesagt.",
+  "Er hat länger geschlafen als sonst.",
+  "Ich habe aufgehört zu rauchen.",
+  "Sie hat mich gestern angerufen, glaube ich.",
+  "Zum Glück ist nichts passiert.",
+  "Geht ihr denn heute noch einkaufen?",
+  "Ich muss morgen sehr früh raus.",
+  "Den Film würde ich gern noch einmal sehen.",
+  "Es hat die ganze Nacht über geregnet.",
+  "Ruf mich doch bitte später an!",
+  "Ob er heute noch kommt, weiß ich nicht.",
+  "Peter lässt sich die Haare schneiden."
+ ],
+ "insert": [
+  [
+   "Zum Frühstück hätte ich gern einen coffee",
+   [
+    "Kaffee"
+   ]
+  ],
+  [
+   "Für die Fahrt brauche ich noch eine ticket",
+   [
+    "Fahrkarte"
+   ]
+  ],
+  [
+   "Mein neues phone",
+   [
+    "Handy",
+    "Telefon",
+    "Smartphone",
+    "Mobiltelefon"
+   ]
+  ],
+  [
+   "Ich habe morgen einen Termin beim doctor",
+   [
+    "Arzt",
+    "Doktor"
+   ]
+  ],
+  [
+   "Bitte schließ das window",
+   [
+    "Fenster"
+   ]
+  ],
+  [
+   "Sie fährt jeden Tag mit dem bicycle",
+   [
+    "Fahrrad",
+    "Rad",
+    "Velo"
+   ]
+  ],
+  [
+   "Kannst du mir ein Glas water",
+   [
+    "Wasser"
+   ]
+  ],
+  [
+   "Für den Kuchen fehlen noch drei eggs",
+   [
+    "Eier"
+   ]
+  ],
+  [
+   "Ich brauche eine neue toothbrush",
+   [
+    "Zahnbürste"
+   ]
+  ],
+  [
+   "An der Wand hängt eine clock",
+   [
+    "Uhr",
+    "Wanduhr"
+   ]
+  ]
+ ]
+}

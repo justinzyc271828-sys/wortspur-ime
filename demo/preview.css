@@ -1,0 +1,49 @@
+:root{color-scheme:light;--pine:#105b45;--ink:#162e26;--sub:#526960;--edge:#d7e3dc;--mint:#e2f3e9}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f7faf7;color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif}
+header,.tools,.action,header div,nav,.response{display:flex;align-items:center;gap:10px}
+header{max-width:1040px;margin:auto;padding:28px 32px;justify-content:space-between;font-size:13px;color:var(--sub)}
+header div{font-size:21px;letter-spacing:-.45px;color:var(--ink);font-weight:650}
+img{display:block;border-radius:7px}
+main{max-width:790px;margin:clamp(22px,8vh,105px) auto 50px;padding:0 28px}
+h1{font-size:clamp(26px,5vw,38px);font-weight:650;letter-spacing:-.7px;line-height:1.35;margin:0 0 10px}
+p{margin:0;color:var(--sub)}
+.intro{font-size:16px}
+nav{gap:4px;margin:30px 0 13px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:550;color:var(--pine);background:none;border:0;border-radius:8px;cursor:pointer;padding:7px 11px}
+button:hover,button[aria-pressed=true]{background:var(--mint)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pine);outline-offset:3px}
+.paper{border:1px solid var(--edge);border-radius:17px;padding:15px 22px 13px;background:white;box-shadow:0 8px 24px #1d452d06}
+.paper:focus-within{border-color:#7ba994}
+.tools,.action,.note,#task,small{color:var(--sub);font-size:14px}
+.tools>:first-child,.action>:first-child{flex:1}
+.tools button,.action button{white-space:nowrap}
+textarea,input{color:var(--ink);background:white;font:24px/1.55 "Segoe UI",sans-serif;caret-color:var(--pine)}
+textarea{width:100%;font-size:clamp(21px,4vw,29px);border:0;border-radius:0;outline:0;padding:7px 0 15px;resize:vertical;min-height:100px;display:block}
+#panel,#idle,#reading{border-top:1px solid var(--edge);padding-top:12px}
+#choices{display:flex;gap:5px}
+#choices button{min-width:0;flex:1;text-align:left;padding:10px 15px;color:var(--ink);overflow-wrap:anywhere}
+#choices button:first-child{color:var(--pine);background:var(--mint);box-shadow:inset 3px 0 var(--pine)}
+#choices button:hover{background:#d4ecdd}
+#choices strong{font-size:20px;display:block;line-height:1.35;letter-spacing:-.2px;font-weight:620}
+#choices small{display:block;font-size:13px;margin-top:4px;font-weight:430}
+.action{min-height:46px;margin-top:4px;overflow-wrap:anywhere}
+#reading{margin:5px 0 7px;line-height:1.65}
+#reading strong,blockquote{color:var(--pine)}
+blockquote{padding-left:14px;margin:10px 0 0;border-left:2px solid #62a58d}
+#review,#check{background:var(--pine);color:white;padding:9px 18px}
+#review:hover,#check:hover{background:#0c4939}
+#quiz{margin-top:18px}
+h2{font-weight:550;font-size:23px;margin:10px 0 5px}
+.response{margin:16px 0}
+input{padding:7px 10px;font-size:20px;border:1px solid #9ab9aa;border-radius:7px;min-width:0;flex:1}
+.note{margin:23px 4px;font-size:13px;line-height:1.85}
+@media(max-width:600px){
+  header{padding:20px 16px;font-size:12px}header div{font-size:19px}
+  main{padding:0 16px;margin-top:28px}nav{gap:1px;margin-top:19px}nav button{padding:7px;font-size:13px}
+  .intro{font-size:15px}.paper{padding:10px 14px}#choices{display:block}
+  #choices button{display:flex;align-items:center;width:100%;padding:9px 12px;gap:9px;justify-content:space-between}
+  #choices strong{font-size:18px}#choices small{margin:0;text-align:right}
+  .action{gap:3px;flex-wrap:wrap}.action button{padding:8px}
+}

@@ -1,0 +1,116 @@
+{
+ "insert": [
+  [
+   "Ich schenke meiner Schwester ein book",
+   "Ich schenke meiner Schwester ein Buch"
+  ],
+  [
+   "Nach der Arbeit kaufe ich bread",
+   "Nach der Arbeit kaufe ich Brot"
+  ],
+  [
+   "Jeden Morgen trinke ich coffee",
+   "Jeden Morgen trinke ich Kaffee"
+  ],
+  [
+   "Wir brauchen dringend einen doctor",
+   "Wir brauchen dringend einen Arzt"
+  ],
+  [
+   "Ich muss heute noch arbeiten und cook",
+   "Ich muss heute noch arbeiten und kochen"
+  ],
+  [
+   "Wann kommt der nächste train",
+   "Wann kommt der nächste Zug"
+  ],
+  [
+   "Sie wartet vor der school",
+   "Sie wartet vor der Schule"
+  ],
+  [
+   "Kannst du mir bitte das Salz geben und bleiben",
+   "Kannst du mir bitte das Salz geben und bleiben"
+  ],
+  [
+   "Im Kühlschrank ist noch niunai",
+   "Im Kühlschrank ist noch Milch"
+  ],
+  [
+   "Wir möchten am Sonntag swim",
+   "Wir möchten am Sonntag schwimmen"
+  ],
+  [
+   "Auf dem Tisch liegt eine zeitung",
+   "Auf dem Tisch liegt eine Zeitung"
+  ],
+  [
+   "Ich suche meinen shouji",
+   "Ich suche mein Handy"
+  ]
+ ],
+ "repair": [
+  [
+   "Heute ich fahre mit dem Bus.",
+   "Heute fahre ich mit dem Bus."
+  ],
+  [
+   "Nach dem Essen wir gehen spazieren.",
+   "Nach dem Essen gehen wir spazieren."
+  ],
+  [
+   "Am Freitag meine Schwester kommt zu Besuch.",
+   "Am Freitag kommt meine Schwester zu Besuch."
+  ],
+  [
+   "Wann du kommst nach Hause?",
+   "Wann kommst du nach Hause?"
+  ],
+  [
+   "Wo ihr wohnt jetzt?",
+   "Wo wohnt ihr jetzt?"
+  ],
+  [
+   "Ich bleibe zu Hause, weil ich bin krank.",
+   "Ich bleibe zu Hause, weil ich krank bin."
+  ],
+  [
+   "Sie sagt, dass er kommt morgen.",
+   "Sie sagt, dass er morgen kommt."
+  ],
+  [
+   "Wenn es regnet, wir bleiben drinnen.",
+   "Wenn es regnet, bleiben wir drinnen."
+  ],
+  [
+   "Gestern ich habe meine Schlüssel verloren.",
+   "Gestern habe ich meine Schlüssel verloren."
+  ],
+  [
+   "Ich weiß, dass sie hat den Bus verpasst.",
+   "Ich weiß, dass sie den Bus verpasst hat."
+  ],
+  [
+   "Wir ist gestern spät angekommen.",
+   "Wir sind gestern spät angekommen."
+  ],
+  [
+   "Du hast heute länger arbeiten müssen, weil ich war krank.",
+   "Du hast heute länger arbeiten müssen, weil ich krank war."
+  ]
+ ],
+ "quiet": [
+  "Morgen fahre ich nach Berlin.",
+  "Kommt Anna heute noch?",
+  "Wann hast du das Buch gelesen?",
+  "Ich weiß, dass Paul schon gegessen hat.",
+  "Weil es kalt ist, trage ich eine Jacke.",
+  "Wenn du willst, können wir gehen.",
+  "Das Buch hat mir Lea geschenkt.",
+  "Den Schlüssel sucht mein Vater.",
+  "Sie arbeiten heute zu Hause.",
+  "Sie arbeitet heute zu Hause.",
+  "Wir haben gestern nicht gekocht.",
+  "Wer hat wen angerufen?"
+ ]
+}

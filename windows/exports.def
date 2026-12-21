@@ -1,0 +1,4 @@
+LIBRARY Wortspur
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE

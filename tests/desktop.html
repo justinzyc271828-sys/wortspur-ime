@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-src 'none'">
+<title>Wortspur · Windows 输入测试</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f9f6;color:#183a31;font:16px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif}
+main{max-width:760px;margin:7vh auto;padding:0 24px 20vh}
+header{display:flex;align-items:center;gap:12px;color:#1c5a4a;font-size:15px}
+header b{font-size:22px;letter-spacing:-.5px}
+header span{margin-left:auto;color:#586e68;font-size:13px}
+h1{margin:32px 0 6px;font-size:28px}
+p{margin:0 0 22px;color:#516960}
+label,h2{font-size:14px;font-weight:600;display:block;margin:24px 0 8px}
+textarea,input,[contenteditable]{background:white;display:block;width:100%;border-radius:10px;border:1px solid #c8d5cc;color:#1a302b;padding:12px 15px;font:21px/1.55 "Segoe UI",sans-serif}
+:focus{outline:2px solid #1b6452;outline-offset:1px}
+[contenteditable]{min-height:90px}
+textarea{height:114px}
+small{display:block;margin:20px 0;color:#546b62}
+code{font:inherit;font-weight:600;color:#105743}
+label span,h2 span{margin-left:14px;font-weight:400;color:#53675f}
+</style>
+<main>
+<header><b>Wortspur</b> · Deutsch <span>Windows 0.4.0 · 本机试打 · 不会发送</span></header>
+<h1>先把想说的话写下来</h1>
+<p>点任务栏的输入法，切换到 Wortspur。试试 <code>Ich fahre mit huoche</code>，点选 <code>dem Zug</code>。</p>
+<label for="draft">试试搭配<span>写 <code>Ich möchte einen Termin</code>，加一个空格，稍停再选 <code>vereinbaren</code>。</span></label>
+<textarea id="draft" autofocus spellcheck="false" autocorrect="off" autocomplete="off" lang="de"></textarea>
+<h2 id="caption">调整语序<span>输入 <code>Gestern ich war in Berlin.</code>，句号后停一停，或选中整句。</span></h2>
+<div role="textbox" aria-labelledby="caption" aria-multiline="true" contenteditable="true" lang="de" spellcheck="false"></div>
+<label for="short">查一个词<span>双击 <code>gefahren</code> 或 <code>Streichhölzern</code>，点「释义」看例句。</span></label>
+<input id="short" spellcheck="false" autocomplete="off" lang="de">
+<small>在微信里，点输入框旁的「德语」，直接写 <code>mit huoche nach muenchen</code>。点候选只会写入草稿。</small>
+</main>
+</html>
