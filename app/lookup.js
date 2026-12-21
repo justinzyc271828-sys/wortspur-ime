@@ -143,7 +143,9 @@ function unsafe(left,right='') {
 }
 function lookup(value,end,span=0,automatic=false) {
   const left=value.slice(Math.max(0,end-96),end)
-  const right=value.slice(end,end+14)
+  // Use the rest of an already supplied selection for agreement. No
+  // additional characters are requested from a live host.
+  const right=value.slice(end,end+72)
   const following=right.match(/^[ \t]+(du|ich|er|es|wir|ihr|sie)\b/i)?.[1]
   if(unsafe(left,value.slice(end,end+2))) return
   const tokens=left.match(/(?:[\p{Script=Latin}\p{M}'-]+[ \t]+){0,3}[\p{Script=Latin}\p{M}'-]+$|[\p{Script=Han}]{1,10}$/u)?.[0]
@@ -391,7 +393,8 @@ function selection(query,left='',right='',id='') {
   if(!article){
     for(const x of W.inflected(text))if(!german.some(a=>a.e===x.e))german.push(x)
   }
-  const match=lookup(left+head+text+(suffix||right),left.length+at+text.length)
+  const contextText=left+head+text+suffix+right.slice(0,14)
+  const match=lookup(contextText,left.length+at+text.length)
   const named=/^\p{Lu}/u.test(article?article[1]:text)
   const extra=(id.startsWith('r:')||!id&&(named||!german.length&&!match?.exact.length))?
     referenceChoices(query,left,true,id):[]
@@ -412,7 +415,7 @@ function selection(query,left='',right='',id='') {
     // The rest of the selection (including punctuation) must remain byte-for-byte intact.
     for(const token of text.matchAll(/[\p{Script=Latin}\p{Script=Han}\p{M}'-]+/gu)){
       const end=token.index+token[0].length
-      const m=end===text.length?match:lookup(left+head+text,left.length+at+end)
+      const m=end===text.length?match:lookup(contextText,left.length+at+end)
       const fix=filtered(m)?.items[0]
       if(!fix || (fix.source!=='语法' && (fix.source!=='德语' ||
           !m.exact.some(x=>x.e===fix.e&&x.alias===m.query))))continue

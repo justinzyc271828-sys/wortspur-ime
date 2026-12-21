@@ -43,7 +43,8 @@ struct Store final : ITextStoreACP,ITfInputScope {
     S text;
     LONG a=0,b=0;
     DWORD mode=0;
-    int reads=0,writes=0,scroll=0,xOffset=0;
+    int reads=0,writes=0,scroll=0,xOffset=0,geometry=0;
+    DWORD layoutDelay=0;
     int blockedReads=0;
     bool reject=false,readonly=false,attr=false,layout=true,busy=false,transient=false,unscoped=false;
     InputScope scope=IS_TEXT;
@@ -167,6 +168,8 @@ struct Store final : ITextStoreACP,ITfInputScope {
     STDMETHODIMP GetActiveView(TsViewCookie* v)override{*v=1;return S_OK;}
     STDMETHODIMP GetACPFromPoint(TsViewCookie,const POINT*,DWORD,LONG *pos)override{*pos=b;return S_OK;}
     STDMETHODIMP GetTextExt(TsViewCookie,LONG start,LONG end,RECT* r,BOOL* clipped)override{
+        ++geometry;
+        if(layoutDelay)Sleep(layoutDelay);
         if(!layout){*r={};*clipped=TRUE;return S_OK;}
         *r={xOffset+50+start*7,200+scroll,xOffset+51+end*7,222+scroll};*clipped=FALSE;return S_OK;
     }

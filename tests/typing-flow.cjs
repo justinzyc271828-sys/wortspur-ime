@@ -29,6 +29,13 @@ const repair=[
  ['Wir stehen auf um 08:30 Uhr.','Wir stehen um 08:30 Uhr auf.'],
  ['Ich möchte ein Kaffee mit Milch.','Ich möchte einen Kaffee mit Milch.'],
  ['Ich möchte ein Brötchen und ein Kaffee.','Ich möchte ein Brötchen und einen Kaffee.'],
+ ['Ich möchte einen Kaffee ohne Zucker und ein Tee.','Ich möchte einen Kaffee ohne Zucker und einen Tee.'],
+ ['Möchtest du einen Tee und ein Kaffee mit Milch?','Möchtest du einen Tee und einen Kaffee mit Milch?'],
+ ['Ich hätte gern ein kaltes Wasser und ein heißen Kaffee.','Ich hätte gern ein kaltes Wasser und einen heißen Kaffee.'],
+ ['Ich möchte einen Kaffee mit Hafermilch und ein Tee.','Ich möchte einen Kaffee mit Hafermilch und einen Tee.'],
+ ['Ich hätte gern eine kleine Brezel oder ein Kaffee.','Ich hätte gern eine kleine Brezel oder einen Kaffee.'],
+ ['Ich möchte ein Tisch für zwei Personen reservieren.','Ich möchte einen Tisch für zwei Personen reservieren.'],
+ ['Ich möchte ein Freund von dir treffen.','Ich möchte einen Freund von dir treffen.'],
  ['Ich hätte gern eine Brezel und ein Schwarztee.','Ich hätte gern eine Brezel und einen Schwarztee.'],
  ['Ich hätte gern ein kalt Wasser.','Ich hätte gern ein kaltes Wasser.'],
  ['Ich möchte ein heiß Tee.','Ich möchte einen heißen Tee.'],
@@ -48,6 +55,15 @@ for(const [s,want] of repair){
 }
 const keep=[
  'Ich möchte ein Arzt werden.','Ich möchte ein guter Lehrer sein.','Ich möchte meinem Bruder helfen.',
+ 'Ich möchte ein guter Freund für dich sein.','Ich möchte ein guter Freund von dir bleiben.',
+ 'Ich möchte ein guter Vater für meine Kinder sein.','Ich möchte ein Lehrer an dieser Schule werden.',
+ 'Ich möchte ein Student in Berlin sein.','Ich möchte kein schlechter Kollege für dich sein.',
+ 'Ich möchte ein Kollege von dir sein.','Ich möchte ein Teil des Teams werden.',
+ 'Sie möchte ein Arzt im Krankenhaus werden.','Ich möchte ein Freund von Maria sein.',
+ 'Ich möchte einen Kaffee mit Milch und ein Freund kommt später.',
+ 'Ich möchte ein Brötchen und ein Freund mit Hund kommt mit.',
+ 'Ich hätte gern ein kaltes Wasser und einen heißen Kaffee.',
+ 'Ich möchte ein kaltes Wasser und ein guter Freund möchte Tee.',
  'Wir möchten den Kindern helfen.','Ich hätte gern ein kleines Zimmer.','Ich möchte eine kalte Milch.',
  'Möchten Sie einen Tee?','Ich hätte gern einen Kaffee.','Ich hätte gern ein Glas Wasser.',
  'Ich möchte gern mit einem Freund Kaffee trinken.','Wir möchten um ein Uhr essen.',
@@ -75,6 +91,7 @@ for(const s of keep){
  test('keepSelection',s,f?.text||s,s)
  const p=ask('inspect',s,'').items[0]
  test('keepPause',s,apply(s,p),s)
+ test('keepDraft',s,apply(s,ask('draft',s,'').items[0]),s)
 }
 for(const [s,want] of [
  ['Ich möchte eine kafei','Ich möchte einen Kaffee'],['Ich hätte gern ein kafei','Ich hätte gern einen Kaffee'],

@@ -114,7 +114,37 @@ int wmain(int argc,wchar_t** argv){
             CHECK(!key(VK_F2)&&candidate(true));
             CHECK(printFixture(candidate(true),sizeof(void*)==8?L"checks\\entry64.bmp":L"checks\\entry32.bmp"));
             CHECK(tap(true,15,14)&&candidate());
-            for(const char k:std::string("MIT HUOCHE"))CHECK(key(k));
+            // A live draft stays at the same insertion point. The control
+            // deliberately makes GetTextExt slow while typing the first key.
+            const int geometry=store->geometry;
+            store->layoutDelay=30;
+            auto start=std::chrono::steady_clock::now();
+            CHECK(key('M'));
+            const auto firstKey=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+            store->layoutDelay=0;
+            for(char k:std::string("IT "))CHECK(key(k));
+            const int extra=store->geometry-geometry;
+            printf("Draft first key with delayed layout %.3f ms, geometry calls over four keys %d\n",firstKey,extra);
+            CHECK(!extra);
+            store->busy=true;
+            OK(docs->OnSetFocus(doc.Get(),doc.Get()));
+            store->busy=false;pump(120);
+            CHECK(candidate());
+            ComPtr<ITfThreadFocusSink> thread;
+            OK(provider.As(&thread));OK(thread->OnSetThreadFocus());
+            CHECK(candidate());
+            ComPtr<ITfDocumentMgr> other;OK(tm->CreateDocumentMgr(&other));
+            ComPtr<ITfContext> outside;TfEditCookie cookie=0;
+            OK(other->CreateContext(appId,0,nullptr,&outside,&cookie));
+            OK(other->Push(outside.Get()));
+            CHECK(candidate());
+            OK(other->Pop(TF_POPF_ALL));
+            CHECK(candidate()&&store->geometry==geometry);
+            puts("PASS one draft across a busy repeated focus, repeated thread focus and unrelated document push/pop");
+            OK(store->sink->OnLayoutChange(TS_LC_CHANGE,1));
+            OK(store->sink->OnLayoutChange(TS_LC_CHANGE,1));
+            for(char k:std::string("HUOCHE"))CHECK(key(k));
+            CHECK(store->geometry==geometry+1);
             CHECK(store->reads==before && store->text==L"Hallo! ");
             CHECK(tap(false,24,55) && store->text==L"Hallo! mit dem Zug");
             const auto afterInsert=store->reads;
@@ -353,6 +383,25 @@ int wmain(int argc,wchar_t** argv){
             input(L"Start ");CHECK(startQuery());letters("du ");store->a=store->b=0;
             OK(docs->OnSetFocus(doc.Get(),doc.Get()));
             CHECK(!candidate()&&store->text==L"Start ");
+            for(bool mask:{false,true}){
+                input(L"Start ");CHECK(startQuery());letters("du bi");
+                const int reads=store->reads,writes=store->writes;
+                store->busy=true;OK(docs->OnSetFocus(doc.Get(),doc.Get()));
+                CHECK(candidate());
+                if(mask)store->scope=IS_PASSWORD;else store->a=store->b=0;
+                store->busy=false;pump(200);
+                CHECK(!candidate()&&store->text==L"Start "&&store->reads==reads&&store->writes==writes);
+                store->scope=IS_CHAT;
+            }
+            input(L"Start ");CHECK(startQuery());letters("du bi");
+            store->busy=true;OK(docs->OnSetFocus(doc.Get(),doc.Get()));pump(400);
+            store->busy=false;CHECK(!candidate()&&store->text==L"Start ");
+            input(L"Start ");CHECK(startQuery());letters("du bi");
+            ComPtr<ITfContext> over;TfEditCookie overCookie=0;
+            OK(doc->CreateContext(appId,0,nullptr,&over,&overCookie));
+            OK(doc->Push(over.Get()));CHECK(!candidate());
+            OK(doc->Pop(0));CHECK(!candidate()&&store->text==L"Start ");
+            puts("PASS masked or moved busy draft, persistent refusal and active context replacement cancel safely");
             puts("PASS paused verb, ambiguous literal, article repair, focus callbacks still cancel at a changed scope or caret");
             input(L"");CHECK(startQuery());letters("mit huo");pump(340);
             CHECK(tap(false,28,52)&&store->text==L"mit dem Zug");

@@ -33,7 +33,9 @@ function requestsObject(role,after,e){
   const next=after.match(/^[ \t]+(\p{Ll}+)/u)?.[1]
   if(next&&infinitives.has(next))return modalClue(role.word)&&(accVerbs.includes(next)||
     chunksByNoun.get(e.word.toLowerCase())?.some(x=>x.chunk.verb===next))
-  if(next&&/^(?:zu|als|bleiben|werden|sein)$/.test(next))return false
+  // An adjunct can intervene between the predicate noun and the infinitive.
+  // "ein guter Freund für dich sein" keeps the nominative.
+  if(next==='zu'||next==='als'||/^[^.!?,;:\n]*[ \t](?:bleiben|werden|sein)(?=[ \t,.!?;:]|$)/.test(after))return false
   return requestVerb.test(role.word)
 }
 const adjStems=new Set(['nächst','erst','letzt','zweit','dritt','ander','eigen','gleich','ganz','einzig'])
@@ -462,10 +464,12 @@ function correction(e,prefix,query,right='') {
   if(article&&/^(und|oder)$/.test(tail.at(-1))){
     // In a simple order, a second noun can share the first object's verb.
     // Require a complete, correctly marked first object and no new predicate.
-    const pair=clause.match(/^(.*) (den|die|das|ein|eine|einen) (\p{Lu}[\p{L}-]*) (?:und|oder)$/u)
-    const first=pair&&heads.get(pair[3])
-    if(first?.gender&&nominal(first,1,Number(pair[2].startsWith('ein')))===pair[2]+' '+pair[3]&&
-       (!right.trim()||/^\s*[,!?.]/.test(right))){
+    const pair=clause.match(/^(.*) (den|die|das|ein|eine|einen) (?:(\p{Ll}+) )?(\p{Lu}[\p{L}-]*)(?: (?:mit|ohne) (\p{Lu}\p{L}*))? (?:und|oder)$/u)
+    const first=pair&&heads.get(pair[4])
+    const rest=right.match(/^(?:[ \t]+(?:mit|ohne) (\p{Lu}\p{L}*))?[ \t]*(?:[,!?.]|$)/u)
+    if(first?.gender&&rest&&(!rest[1]||bareMass.has(rest[1]))&&(!pair[5]||bareMass.has(pair[5]))&&
+       nominal(first,1,Number(pair[2].startsWith('ein')))===pair[2]+' '+pair[4]&&
+       (!pair[3]||adjStems.has(pair[3].replace(/e[nrs]?$/,''))&&pair[3].endsWith(ending(pair[2],first,pair[4])))){
       const earlier=pair[1].toLowerCase().split(/\s+/).slice(-7)
       const role=predicate(earlier)
       if(role.subject&&(requestVerb.test(role.word)||objects.get(role.word)===1))tail=earlier

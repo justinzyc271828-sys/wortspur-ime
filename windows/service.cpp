@@ -70,7 +70,7 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
     const bool chat=isWeixin();
     HWND inputWindow=nullptr;
     Text draft,warning;
-    bool remember=true,coldDraft=false;
+    bool remember=true,coldDraft=false,layoutDue=false;
     struct Part {Text id,form,prior;size_t end;};
     std::vector<Part> parts;
     struct Undo {
@@ -95,14 +95,23 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
         if(focus)panel.later(focus,CheckChat,130);
     }
     void close(){
-        cards.clear();card=0;coldDraft=false;
+        cards.clear();card=0;coldDraft=layoutDue=false;settleRetries=0;
         composer.Reset();inputWindow=nullptr;draft.clear();warning.clear();parts.clear();choices.clear();pendingChoices.clear();index=0;selection=expanded=false;stamp=0;panel.hide();
         if(chat||canChat)offerChat();
     }
     void reset(){
         bound=nullptr;close();undo={};spelling={};position.Reset();waiting.Reset();
     }
-    void observe(ITfDocumentMgr *doc){
+    void observe(ITfDocumentMgr *doc,bool repeat=false){
+        // A background document can change its stack without displacing
+        // this composer. Only the live foreground context may keep a draft.
+        if(repeat&&composer&&doc&&active&&position){
+            ComPtr<ITfContext> top;
+            if(doc->GetTop(&top)==S_OK&&equal(top.Get(),composer.Get())&&focused(top.Get())){
+                try{if(!editing)settleDraft(true);}catch(...){reset();}
+                return;
+            }
+        }
         ctx.Reset();canChat=false;reset();layoutSink.clear();docSink.clear();
         if(doc&&SUCCEEDED(doc->GetTop(&ctx))&&ctx&&FAILED(docSink.set(ctx.Get(),static_cast<ITfTextEditSink*>(this)))&&!chat)
             ctx.Reset();
@@ -115,7 +124,7 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
     void current(){
         ComPtr<ITfDocumentMgr> doc;
         if(manager)manager->GetFocus(&doc);
-        observe(doc.Get());
+        observe(doc.Get(),true);
     }
     bool canHandle(ITfContext *c)const{
         return active && client && equal(c,ctx.Get()) && !editing;
@@ -236,7 +245,7 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
             lookup(f,ec);return S_OK;
         });
     }
-    template<class Fn> bool sync(ITfContext* c,bool write,Fn fn){
+    template<class Fn> bool sync(ITfContext* c,bool write,Fn fn,bool* busy=nullptr){
         if(!active || !client || !c || editing)return false;
         ComPtr<ITfContext> target=c;
         ComPtr<Session> task;task.Attach(new Session);
@@ -245,6 +254,7 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
         HRESULT result=E_FAIL;
         auto hr=target->RequestEditSession(client,task.Get(),TF_ES_SYNC|(write?TF_ES_READWRITE:TF_ES_READ),&result);
         task->work=nullptr;editing=false;
+        if(busy)*busy=hr==TF_E_LOCKED||hr==TF_E_SYNCHRONOUS||(hr==S_OK&&result==TF_E_SYNCHRONOUS);
         return SUCCEEDED(hr) && result==S_OK;
     }
     void chatEntry(){
@@ -278,23 +288,30 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
     void revealDraft(){
         if(!pendingChoices.empty()){choices.swap(pendingChoices);pendingChoices.clear();index=0;}
     }
-    void settleDraft(){
-        if(!composer||(!coldDraft&&pendingChoices.empty())||!warning.empty()||!panel.visible())return;
+    bool draftSite(ITfContext* c,TfEditCookie ec,Frame& f){
+        // Typing inside the panel does not move the host caret. Recheck
+        // permissions and position, but only ask for layout after a change.
+        if(!equal(c,composer.Get())||!focused(c)||!f.locate(c,ec,true,false,false)||
+           f.hwnd!=host||!f.samePosition(ec,position.Get()))return false;
+        if(std::exchange(layoutDue,false)&&f.place(ec,true))anchor=f.area;
+        return equal(c,composer.Get())&&focused(c);
+    }
+    void settleDraft(bool checkOnly=false){
+        if(!composer)return;
         auto target=composer;
-        if(!active||!equal(target.Get(),ctx.Get())||!focused(target.Get())){reset();return;}
+        if(!active||!equal(target.Get(),ctx.Get())||!panel.visible()||!focused(target.Get())){reset();return;}
         Frame f;
-        bool entered=false;
+        bool busy=false;
         const bool valid=sync(target.Get(),false,[&](TfEditCookie ec){
-            entered=true;
-            return f.locate(target.Get(),ec,true)&&f.hwnd==host&&f.samePosition(ec,position.Get())?S_OK:S_FALSE;
-        });
+            return draftSite(target.Get(),ec,f)?S_OK:S_FALSE;
+        },&busy);
         if(!composer||!equal(target.Get(),composer.Get()))return;
         if(!valid){
-            if(entered||!focused(target.Get()))reset();
-            else if(settleRetries++<2)panel.later(host,SettleChat,60);
+            if(!busy||!focused(target.Get())||settleRetries++>=2||!panel.later(host,SettleChat,60))reset();
             return;
         }
-        anchor=f.area;
+        settleRetries=0;
+        if(checkOnly||!warning.empty()||(!coldDraft&&pendingChoices.empty()))return;
         if(coldDraft){renderDraft();return;}
         revealDraft();draw();
     }
@@ -404,13 +421,11 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
         if(picked>=0 && picked<(int)choices.size())index=picked;
         const bool insert=k==VK_TAB && !draft.empty()&&picked!=Forms;
         Frame f;
-        bool refused=false,entered=false;
+        bool refused=false,busy=false;
         Text savedId,surface;
         std::vector<Part> saved;
         auto ok=sync(c,insert,[&](TfEditCookie ec)->HRESULT{
-            entered=true;
-            if(!focused(c) || !equal(c,composer.Get()) || !f.locate(c,ec,true) || f.hwnd!=host ||
-               !f.samePosition(ec,position.Get()))return S_FALSE;
+            if(!draftSite(c,ec,f))return S_FALSE;
             if(!insert)return S_OK;
             const auto item=choices[index];
             Text value;if(!composeValue(item,value))return S_FALSE;
@@ -428,8 +443,8 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
                 saved=std::move(parts);
             }
             return S_OK;
-        });
-        if((refused || !entered) && composer && focused(c)){
+        },&busy);
+        if((refused || busy) && composer && focused(c)){
             if(!insert)localKey(k,lp);
             if(composer){choices[index].why=insert?L"未写入 · 点选重试":L"草稿暂存";draw();}
             return true;
@@ -439,7 +454,6 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
             if(ok){for(const auto& p:saved)record(p.id,p.form);record(savedId,surface);}
             return true;
         }
-        anchor=f.area;
         if(picked==Forms)renderDraft(!expanded);else localKey(k,lp);
         return true;
     }
@@ -453,16 +467,17 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
         if(!panel.visible()||row<0||row>=(int)choices.size()||!warning.empty())return;
         if(!canHandle(target.Get())||!expected||expected!=GetFocus()){reset();return;}
         Frame f;
+        bool busy=false;
         const bool valid=sync(target.Get(),false,[&](TfEditCookie ec){
-            if(inChat){
-                if(!focused(target.Get())||!equal(target.Get(),composer.Get())||!f.locate(target.Get(),ec,true))return S_FALSE;
-            }else if(!f.read(target.Get(),ec,selection)||selection!=bool(f.selected)||stamp!=fingerprint(f.left,f.right))return S_FALSE;
+            if(inChat)return draftSite(target.Get(),ec,f)?S_OK:S_FALSE;
+            if(!f.read(target.Get(),ec,selection)||selection!=bool(f.selected)||stamp!=fingerprint(f.left,f.right))return S_FALSE;
             return f.hwnd==host&&f.samePosition(ec,position.Get())?S_OK:S_FALSE;
-        });
+        },&busy);
+        if(inChat&&busy&&composer&&focused(target.Get()))return;
         if(!valid||!equal(target.Get(),ctx.Get())||GetFocus()!=expected||inChat!=bool(composer)||row>=(int)choices.size()){
             reset();return;
         }
-        anchor=f.area;
+        if(!inChat)anchor=f.area;
         if(command==NextReading){
             if(cards.size()>1){card=(card+1)%int(cards.size());draw(false,true);}
             return;
@@ -689,7 +704,7 @@ public:
                (ranges && ranges->Next(1,&one,&count)==S_OK && count))reset();
             else if(moved){
                 Frame f;
-                if(!f.locate(c,ec,true) || !f.samePosition(ec,position.Get()) || f.hwnd!=host)reset();
+                if(!draftSite(c,ec,f))reset();
             }
             return S_OK;
         }
@@ -714,6 +729,7 @@ public:
         return S_OK;
     }
     STDMETHODIMP OnLayoutChange(ITfContext* c,TfLayoutCode code,ITfContextView*)override{
+        if(composer&&code==TF_LC_CHANGE&&equal(c,composer.Get()))layoutDue=true;
         if(panel.launcher()&&code==TF_LC_CHANGE&&canHandle(c)){offerChat();return S_OK;}
         if(composer || (!waiting && !panel.visible()) || code!=TF_LC_CHANGE || !canHandle(c))return S_OK;
         try{
@@ -744,21 +760,7 @@ public:
     STDMETHODIMP OnInitDocumentMgr(ITfDocumentMgr*)override{return S_OK;}
     STDMETHODIMP OnUninitDocumentMgr(ITfDocumentMgr*)override{return S_OK;}
     STDMETHODIMP OnSetFocus(ITfDocumentMgr* doc,ITfDocumentMgr* prior)override{
-        // A repeated focus notification for the same document is not, on
-        // its own, evidence that the insertion point moved. Revalidate every
-        // boundary without reading the host's text. Any doubt cancels.
-        try{
-            if(composer&&position&&active&&doc&&equal(doc,prior)&&GetFocus()==inputWindow&&focused(composer.Get())){
-                auto target=composer;
-                ComPtr<ITfContext> top;
-                if(doc->GetTop(&top)==S_OK&&equal(top.Get(),target.Get())&&
-                   sync(target.Get(),false,[&](TfEditCookie ec){
-                       Frame f;
-                       return f.locate(target.Get(),ec,true)&&f.hwnd==host&&f.samePosition(ec,position.Get())?S_OK:S_FALSE;
-                   })&&equal(target.Get(),composer.Get())&&focused(target.Get()))return S_OK;
-            }
-        }catch(...){}
-        observe(doc);return S_OK;
+        observe(doc,equal(doc,prior));return S_OK;
     }
     STDMETHODIMP OnPushContext(ITfContext*)override{current();return S_OK;}
     STDMETHODIMP OnPopContext(ITfContext*)override{current();return S_OK;}
