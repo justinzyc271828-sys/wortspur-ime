@@ -16,11 +16,11 @@
 namespace wort {
 using Microsoft::WRL::ComPtr;
 // The previous signed build can remain loaded until its hosts exit. Do not overwrite it.
-inline constexpr CLSID serviceId={0x160c3ed3,0xd0b4,0x4ea2,{0x8a,0x71,0x08,0x73,0x61,0xd6,0xbc,0xd4}};
-inline constexpr GUID profileId={0x0caa25eb,0xb1e0,0x46c0,{0xa4,0xd3,0x0f,0x0b,0xf9,0x19,0x2a,0x9e}};
-inline constexpr wchar_t installName[]=L"Wortspur 0.4.0";
+inline constexpr CLSID serviceId={0x741c54a1,0x21af,0x4ef7,{0x96,0x60,0x52,0x80,0x77,0xd4,0xd9,0xfa}};
+inline constexpr GUID profileId={0x877ee239,0x136a,0x497f,{0xa6,0x51,0xa4,0x2b,0xb8,0xe7,0xec,0x60}};
+inline constexpr wchar_t installName[]=L"Wortspur 0.4.1";
 inline constexpr LANGID lang=MAKELANGID(LANG_GERMAN,SUBLANG_GERMAN);
-inline constexpr wchar_t title[]=L"Wortspur · Deutsch 0.4.0";
+inline constexpr wchar_t title[]=L"Wortspur · Deutsch 0.4.1";
 inline constexpr wchar_t description[]=L"Wortspur German keyboard";
 inline HINSTANCE module=nullptr;
 inline constexpr wchar_t noInput[]=L"Wortspur.Exclude.4c7874ba";

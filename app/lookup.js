@@ -219,7 +219,7 @@ function lookup(value,end,span=0,automatic=false) {
       // Capitalized loans (Song, Computer) can be literal German nouns.
       const ambiguous=original&&((original.source==='英语'||original.source==='拼音')&&
         (/^\p{Lu}/u.test(query)||/^(?:man|paar|mobile|mobile[nmrs]|neue|alte)$/.test(query)))
-      const fix=original && !ambiguous && W.correction(original.e,prefix,query)
+      const fix=original && !ambiguous && W.correction(original.e,prefix,query,right)
       // A correction and a regular form can produce the very same edit. Offer
       // only the repair here. Explicit form browsing still shows the full table.
       // Keep German prefixes quiet even if an English cue for the same
@@ -377,7 +377,7 @@ function selection(query,left='',right='',id='') {
     if(inner)return {...inner,query,items:inner.items.map(x=>({...x,text:wrap[1]+x.text+wrap[4],form:x.form||x.text}))}
     return
   }
-  if(unsafe(left+query,right)||!/^[\p{Script=Latin}\p{Script=Han}\p{M} \t'.,?!-]+$/u.test(query)||
+  if(unsafe(left+query,right)||!/^[\p{Script=Latin}\p{Script=Han}\p{M} \t'.,?!-]+$/u.test(W.clockShape(query))||
      /[\p{L}\d_@/\\]$/u.test(left)&&/^\p{L}/u.test(query))return
   left=clausePrefix(left)
   const raw=query.trim(), text=raw.replace(/[.,?!]+$/,'')
@@ -391,7 +391,7 @@ function selection(query,left='',right='',id='') {
   if(!article){
     for(const x of W.inflected(text))if(!german.some(a=>a.e===x.e))german.push(x)
   }
-  const match=lookup(left+head+text,left.length+at+text.length)
+  const match=lookup(left+head+text+(suffix||right),left.length+at+text.length)
   const named=/^\p{Lu}/u.test(article?article[1]:text)
   const extra=(id.startsWith('r:')||!id&&(named||!german.length&&!match?.exact.length))?
     referenceChoices(query,left,true,id):[]

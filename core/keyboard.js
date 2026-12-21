@@ -48,6 +48,14 @@ function row(x,query,keepPrefix) {
   return {id:x.order?'':e.id,text,form:x.form||text,label,why,back,source:source||'',lemma:W.nominative(e),head:e.chunk?.verb||e.word,
     meaning:x.order?'':e.zh[0],tip:(source?.startsWith('近似')?source+' · ':'')+description(e),known:!!book[e.id],query}
 }
+// A bare preposition can introduce a person's name. Require a click in
+// that slot unless the cue is a conventional means of travel after mit.
+const conveyance=new Set('Zug Bahn U-Bahn S-Bahn Straßenbahn Bus Auto Fahrrad Taxi Schiff Flugzeug Motorrad Roller Fernbus Rad'.split(' '))
+function possibleName(prefix,q,e){
+  if(!e?.gender||!/^[a-z]{4,}$/i.test(q.replaceAll(' ','')))return false
+  const prep=prefix.trimEnd().toLowerCase().split(/\s+/).at(-1)
+  return /^(mit|bei|von|zu|für|ohne|gegen)$/.test(prep)&&!(prep==='mit'&&conveyance.has(e.word))
+}
 // A visible space confirmation is available only at a German anchor. Do
 // not guess between senses, locations and destinations, or consume a typo.
 function spaceCue(match,term,top){
@@ -60,7 +68,7 @@ function spaceCue(match,term,top){
   const {alias,e}=match.exact[0]
   if(alias!==term||top.id!==e.id||top.back||top.text===term||term==='queren'||term==='fujian')return false
   const prev=match.prefix?.trimEnd().split(/\s+/).at(-1)?.toLowerCase()
-  if(e.pos==='n')return /^(mit|für|gegen|ohne|bei|seit|durch|aus|der|die|das|den|dem|ein|eine|einem|einer|einen|im|am|vom|zum|zur|beim|ins|ans)$/.test(prev)
+  if(e.pos==='n')return !possibleName(match.prefix,term,e)&&/^(mit|seit|durch|aus|der|die|das|den|dem|ein|eine|einem|einer|einen|im|am|vom|zum|zur|beim|ins|ans)$/.test(prev)
   if(e.pos==='v')return /^(ich|du|er|wir|es)$/.test(prev)&&top.label!=='原形'
   return false
 }
@@ -111,6 +119,10 @@ function candidates(query,left,mode='compose',expandId='',match) {
   const mobile=mode!=='auto'&&mode!=='full'
   const items=list.filter(x=>!mobile||!x.back||x.source!=='语法')
     .map(x=>row(x,query,mobile)).filter(x=>data||explicit||x.text!==query||x.back)
+  if(mode==='auto'&&!data&&items.length&&items[0].source==='拼音'){
+    const hint=stemHint(left,query,lookup.exact)
+    if(hint&&!items.some(x=>x.text===hint.text))items.unshift({...hint,delayed:true})
+  }
   if(mode==='auto'&&lookup.delayed&&items.length)items[0].delayed=true
   if(!data&&spaceCue(lookup,query,items[0]))items[0].space=true
   return {items,query,close,more:!!data || items.some(x=>entry(x.id).pos!=='x')}
@@ -121,17 +133,23 @@ function inspect(left,right,mode='auto',id='') {
   // At a natural pause, preview only a single, complete clause-order repair.
   // Keep all preceding sentences outside both the suggestion and the undo range.
   if(mode==='auto'&&!id&&!right&&/[.!?]$/.test(left)){
-    const match=left.match(/(?:^|[.!?\n]\s+)(\p{Lu}[\p{Script=Latin} ,\-]{4,70})([.!?])$/u)
+    const match=left.match(/(?:^|[.!?\n]\s+)(\p{Lu}[\p{Script=Latin} \d:,\-]{4,70})([.!?])$/u)
     if(!match||match.index===0&&left.length>=96)return {items:[]}
     const [,body,mark]=match
     const edits=W.syntax(body,'','',mark)
     if(!edits||edits.length>1)return {items:[]}
     let x=edits[0]
-    if(!x&&/^(?:(?:Ich|Er|Du|Sie|Wir|Ihr) |.*\b(?:mit|für|ohne|bei|aus) )/.test(body)){
-      const m=W.lookup(body,body.length)
+    if(!x&&/^(?:(?:Ich|Er|Du|Sie|Wir|Ihr) |.*\b(?:mit|für|ohne|bei|aus) |(?:Möchte|Hätte|Kann|Darf|Könn)\p{Ll}* )/u.test(body)){
+      const end=body.lastIndexOf(' ')
+      const skip=end>0&&W.infinitives.has(body.slice(end+1))&&/\p{Lu}\p{Ll}+$/u.test(body.slice(0,end))
+      const m=W.lookup(body,skip?end:body.length)
       const fix=m?.items[0]
       if(fix?.source==='语法'&&m.exact.some(a=>a.source==='德语'&&a.alias===m.query))
-        x={...fix,text:body.slice(0,m.start-fix.back)+fix.text,form:fix.text}
+        x={...fix,text:body.slice(0,m.start-fix.back)+fix.text+body.slice(m.end),form:fix.text}
+    }
+    if(!x&&/\b(?:möchte|hätte|moechte|haette)(?:n|st|t)?\b/i.test(body)&&/\b(?:ein|eine|den|das|die|der)\b/i.test(body)){
+      const local=W.selection(body+mark)?.items.filter(t=>t.source==='语法')
+      if(local?.length===1)return {items:[{...row(local[0],body+mark,false),delayed:true}]}
     }
     if(!x)return {items:[]}
     return {items:[{...row({...x,text:x.text+mark,back:0},body+mark,false),delayed:true}]}
@@ -185,6 +203,27 @@ function inspect(left,right,mode='auto',id='') {
   if(/[\p{L}\d_]/u.test(prefix.slice(-1)) && !/\p{Script=Han}/u.test(query))return {items:[]}
   return candidates(query,prefix,mode,id,match)
 }
+// A two- or three-letter fragment after a subject is often the beginning
+// of a German verb. Avoid opening a new strip just for a prefix.
+const chatStems=new Map()
+for(const name of ['sein','haben','werden','kommen','gehen','können','müssen','wollen','brauchen','lernen','leben','arbeiten','sprechen','schreiben','warten']){
+  const e=W.verbsByName.get(name)
+  if(!e)continue
+  const forms=W.conjugate(e)
+  for(const [i,who] of ['ich','du','er','wir','ihr','sie','es'].entries()){
+    const text=forms[i===6?2:i]
+    for(let n=2;n<=3&&text.length>n;n++){
+      const k=who+' '+text.slice(0,n)
+      if(!chatStems.has(k))chatStems.set(k,{e,text,back:0,source:'德语',label:'动词 · '+who,why:who+' '+text+' · '+name})
+    }
+  }
+}
+function stemHint(prefix,q,hits){
+  if(q.length<2||q.length>3||hits.some(x=>x.e.pos==='v'&&x.source!=='德语'))return
+  const slot=prefix.match(/(?:^|[.!?,;，。！？])\s*(ich|du|er|wir|ihr|sie|es)\s+$/i)?.[1]?.toLowerCase()
+  const best=slot&&chatStems.get(slot+' '+q)
+  if(best)return row(best,q,true)
+}
 // An already correct German noun remains literal even when the forms
 // table starts with an article. Only the chat panel owns this draft.
 function chatTail(text,id){
@@ -198,6 +237,13 @@ function chatTail(text,id){
   const ascii=/[aou]e|ss/i.test(q)&&hits.some(x=>x.e.id===t.id&&/[äöüß]/i.test(x.alias))
   const ref=t.source==='参考'&&entry(t.id)
   const prefix=text.slice(0,-q.length)
+  if(!prefix&&!hits.length&&/^[a-z]{2}$/i.test(q)){
+    const first=data.items.find(x=>x.source==='德语'&&x.text.length===3&&W.fold(x.text).startsWith(W.fold(q))&&
+      ['x','p'].includes(entry(x.id)?.pos))
+    if(first)return {items:[first,...data.items.filter(x=>x!==first)]}
+  }
+  const best=!known&&t.source!=='中文'&&stemHint(prefix,q,hits)
+  if(best)return {items:[best,...data.items.filter(x=>x.text!==best.text)]}
   const partial=!hits.length&&(t.source==='英语'||t.source==='拼音')&&prefix&&
     !W.nounSlot(prefix.trimEnd().toLowerCase().split(/\s+/).slice(-7))
   // A word in an English clause, or a possible loan adjective after a
@@ -205,7 +251,8 @@ function chatTail(text,id){
   const languageAmbiguous=t.source==='英语'&&(
     /\b(?:the|this|that|there|those|these|your|their|have|are|and|you|with|from|for|what|which|would|could)\s+(?:\S+\s+){0,3}$/i.test(prefix)||
     (entry(t.id)?.pos==='a'&&/\b(?:ganz|total|echt|ziemlich|richtig|einfach|wirklich|voll|super|extrem)\s+$/i.test(prefix)))
-  const uncertain=t.source.startsWith('近似')||partial||languageAmbiguous||W.closed.has(q.toLowerCase())||W.particles.has(q)||
+  const nameSlot=t.source==='拼音'&&hits.some(x=>x.source==='拼音')&&possibleName(prefix,q,entry(t.id))
+  const uncertain=t.source.startsWith('近似')||partial||nameSlot||languageAmbiguous||W.closed.has(q.toLowerCase())||W.particles.has(q)||
     (t.source==='德语'&&(!ascii||/^([A-ZÄÖÜ]|\S+\s)/.test(q)&&prefix.trim()&&t.text.includes(' ')))||
     (ref&&!ref.py.includes(q)&&!ref.zh.includes(q)&&!W.englishHeads.has(q)&&
       !W.singulars(q).some(s=>W.englishHeads.has(s)))||(/^\p{Lu}/u.test(q)&&!known&&!ascii&&!/\s/.test(q))
@@ -268,7 +315,7 @@ function check(text,reveal) {
 }
 function command(op,a='',b='',c='',d='') {
   switch(op) {
-    case 'about': return {count:W.entries.length,version:'0.4.0'}
+    case 'about': return {count:W.entries.length,version:'0.4.1'}
     case 'load': return restore(a)
     case 'save': return {format:1,book}
     // The native store exchanges validated records only, never host text.

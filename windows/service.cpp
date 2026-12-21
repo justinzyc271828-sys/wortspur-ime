@@ -390,7 +390,12 @@ class Service final : public ITfTextInputProcessorEx,public ITfKeyEventSink,
         if(picked==ToggleStudy){remember=!remember;draw();return true;}
         if(k==VK_RETURN || (k==VK_TAB&&draft.empty()))return true;
         if(picked==-1&&down(VK_CONTROL)){
-            if(k=='V'){warning=L"输入面板不粘贴 · 退格继续";draw();}
+            // Keep the clipboard outside this service. A refused paste does
+            // not invalidate the draft or swallow the next ordinary letter.
+            if(k=='V'&&index>=0&&index<(int)choices.size()){
+                choices[index].why=choices[index].tip=L"面板不粘贴 · 可直接继续打字";
+                draw();
+            }
             return true;
         }
         // A keyboard choice always uses the real list. Mouse acceptance uses
@@ -738,7 +743,23 @@ public:
     STDMETHODIMP OnKillThreadFocus()override{active=false;reset();return S_OK;}
     STDMETHODIMP OnInitDocumentMgr(ITfDocumentMgr*)override{return S_OK;}
     STDMETHODIMP OnUninitDocumentMgr(ITfDocumentMgr*)override{return S_OK;}
-    STDMETHODIMP OnSetFocus(ITfDocumentMgr* doc,ITfDocumentMgr*)override{observe(doc);return S_OK;}
+    STDMETHODIMP OnSetFocus(ITfDocumentMgr* doc,ITfDocumentMgr* prior)override{
+        // A repeated focus notification for the same document is not, on
+        // its own, evidence that the insertion point moved. Revalidate every
+        // boundary without reading the host's text. Any doubt cancels.
+        try{
+            if(composer&&position&&active&&doc&&equal(doc,prior)&&GetFocus()==inputWindow&&focused(composer.Get())){
+                auto target=composer;
+                ComPtr<ITfContext> top;
+                if(doc->GetTop(&top)==S_OK&&equal(top.Get(),target.Get())&&
+                   sync(target.Get(),false,[&](TfEditCookie ec){
+                       Frame f;
+                       return f.locate(target.Get(),ec,true)&&f.hwnd==host&&f.samePosition(ec,position.Get())?S_OK:S_FALSE;
+                   })&&equal(target.Get(),composer.Get())&&focused(target.Get()))return S_OK;
+            }
+        }catch(...){}
+        observe(doc);return S_OK;
+    }
     STDMETHODIMP OnPushContext(ITfContext*)override{current();return S_OK;}
     STDMETHODIMP OnPopContext(ITfContext*)override{current();return S_OK;}
     STDMETHODIMP OnTestKeyDown(ITfContext *c,WPARAM key,LPARAM lp,BOOL *eat)override{

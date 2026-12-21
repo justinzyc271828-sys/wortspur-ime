@@ -1,9 +1,13 @@
 # Keep signed builds in separate folders. A matching installer is also the uninstall receipt.
 $variant=$env:WORTSPUR_WINDOWS_VARIANT
-if(!$variant){$variant='0.4.0'}
+if(!$variant){$variant='0.4.1'}
 $Out=Join-Path $Root "out\windows-$variant"
 if($variant -ceq '0.3.0-audit'){$Out=Join-Path $Root 'build\windows-0.3.0-audit'}
-if($variant -ceq '0.4.0'){
+if($variant -ceq '0.4.1'){
+    $WortspurInstallName='Wortspur 0.4.1'
+    $cls='{741C54A1-21AF-4EF7-9660-528077D4D9FA}'
+    $tipProfile='{877EE239-136A-497F-A651-A42BB8E7EC60}'
+}elseif($variant -ceq '0.4.0'){
     $WortspurInstallName='Wortspur 0.4.0'
     $cls='{160C3ED3-D0B4-4EA2-8A71-087361D6BCD4}'
     $tipProfile='{0CAA25EB-B1E0-46C0-A4D3-0F0BF9192A9E}'

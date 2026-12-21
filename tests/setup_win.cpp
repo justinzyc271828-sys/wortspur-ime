@@ -7,7 +7,7 @@ int wmain(int argc,wchar_t** argv){
     VERIFY(argc==4 && !IsUserAnAdmin());
     module=GetModuleHandleW(nullptr);
     VERIFY(SUCCEEDED(CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED)));
-    Str expected=Str(argv[2])+L"\\Wortspur 0.4.0",second=Str(argv[3])+L"\\Wortspur 0.4.0";
+    Str expected=Str(argv[2])+L"\\Wortspur 0.4.1",second=Str(argv[3])+L"\\Wortspur 0.4.1";
     for(int i=0;i<100;i++){
         VERIFY(location(FOLDERID_ProgramFilesX64)==expected);
         VERIFY(location(FOLDERID_ProgramFilesX86)==second);

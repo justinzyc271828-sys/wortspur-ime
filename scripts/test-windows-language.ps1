@@ -9,7 +9,7 @@ function Invoke-WortspurNodeCheck([string[]]$Argv){
 }
 Invoke-WortspurNodeCheck @('--test','tests/engine.test.js','tests/mobile.test.js','tests/learning.test.js')
 if(Test-Path -LiteralPath 'build\reader.wsg'){Invoke-WortspurNodeCheck @('tests/readings.cjs')}
-foreach($name in 'packed','writing','fluent','reference','daily','transfer','daily-windows','correspondence','context','transfer-031','scenarios','beginner','practice'){
+foreach($name in 'packed','writing','fluent','reference','daily','transfer','daily-windows','correspondence','context','transfer-031','scenarios','beginner','practice','typing-flow'){
     $cli=@("tests/$name.cjs")
     if($name -in 'daily','transfer','daily-windows','correspondence','context','transfer-031','scenarios'){$cli+='--strict'}
     Invoke-WortspurNodeCheck $cli

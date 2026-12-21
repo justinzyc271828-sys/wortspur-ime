@@ -4,7 +4,7 @@
 
 一款为中文母语者设计的离线德语输入法。先写你会的部分，想不起的词用拼音、中文或英语代替。选好词形，看一句解释，留在原来的输入框接着写。
 
-**Windows 0.4.0 源码预览。** 仓库包含 x64 和 x86 两套 Windows 输入服务、桌面词本、浏览器体验页和离线词典数据。本次没有面向公众的安装程序或应用商店版本。
+**Windows 0.4.1 开发版。** 见[本地修改](docs/typing-feedback.md)及[已发布的 0.4.0 预览版](https://github.com/justinzyc271828-sys/wortspur-ime/releases/tag/v0.4.0-preview)。 仓库包含 x64 和 x86 两套 Windows 输入服务、桌面词本、浏览器体验页和离线词典数据。本次没有面向公众的安装程序或应用商店版本。
 
 ![输入预约后，候选栏给出三个动作](docs/images/appointment.png)
 
@@ -12,11 +12,12 @@
 
 ## 不安装，先试用
 
-下载源码，解压后打开 [demo/index.html](demo/index.html)。页面里可以切换「约时间」「坐火车」「说感受」「改语法」「查词形」。无需登录、联网、浏览器扩展或注册输入法。需要单文件版时，运行 `node scripts/preview.cjs`，打开 `out/Wortspur-Try.html`，里面还收录了原创双语例句。刷新页面会清空练习记录。
+下载源码，解压后打开 [demo/index.html](demo/index.html)。页面里可以切换「约时间」「点咖啡」「坐火车」「说感受」「改语法」「查词形」。无需登录、联网、浏览器扩展或注册输入法。需要单文件版时，运行 `node scripts/preview.cjs`，打开 `out/Wortspur-Try-0.4.1.html`，里面还收录了原创双语例句。刷新页面会清空练习记录。
 
 | 试着输入 | 看看会发生什么 |
 | --- | --- |
 | `Ich fahre mit huoche` | 首选是 **dem Zug**。出现「空格选」才可以用空格确认。紧接着退格就能恢复拼音。 |
+| `Ich möchte ein Kaffee.` | 看 **ein → einen** 的修改建议。简单的并列点单也能检查第二个名词的冠词。 |
 | `Ich bin 饿` 和 `Ich habe 饿` | 前一句适合 **hungrig**，后一句适合 **Hunger**。 |
 | `Ich möchte eine Frage wen` | 选 **stellen** 补完句子。以后按 **eine Frage stellen** 整组练习。 |
 | `Ich habe gestern gegangen.` | 在句号后稍停，或选中整句。看清 **habe → bin** 后再决定要不要改。 |
@@ -42,9 +43,9 @@
 pwsh -NoProfile -File scripts/verify.ps1 -NativeInteraction
 ~~~
 
-检查会构建两套服务，并在临时控件中测试，不会安装输入法。运行 `out/windows-0.4.0/x64/Wortspur.exe` 可以先试桌面写作和词本。注册输入法前请看[构建说明](docs/development.md)及[安全说明](SECURITY.md)。本地自行构建的程序没有面向公众的可信签名。
+检查会构建两套服务，并在临时控件中测试，不会安装输入法。运行 `out/windows-0.4.1/x64/Wortspur.exe` 可以先试桌面写作和词本。注册输入法前请看[构建说明](docs/development.md)及[安全说明](SECURITY.md)。本地自行构建的程序没有面向公众的可信签名。
 
-Windows 查词覆盖 140,642 个词头和 466,270 个额外词形。打字用的词库有 1,618 条精选条目，其中包括 24 组重点搭配，另有 6,085 个补充名词。部分词条没有中文翻译或例句，语法建议也只覆盖部分规则。[评测记录](docs/evaluation.md)说明了与微软拼音的对比方法和未验证事项。
+Windows 查词覆盖 140,642 个词头和 466,270 个额外词形。打字用的词库有 1,627 条精选条目，其中包括 24 组重点搭配，另有 6,085 个补充名词。部分词条没有中文翻译或例句，语法建议也只覆盖部分规则。[0.4.0 评测记录](docs/evaluation.md)说明了与微软拼音的对比方法和未验证事项。
 
 ## 许可
 

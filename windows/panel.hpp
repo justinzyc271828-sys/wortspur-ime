@@ -14,7 +14,7 @@ enum Gesture { Revert=-1,Forms=-2,ShowLater=-3,Page=-5,Cancel=-7,Preview=-8,Chec
 class Panel : private Visual {
     HWND hwnd=nullptr,root=nullptr;
     UINT_PTR clock=0,timer=0;
-    static constexpr wchar_t cls[]=L"Wortspur.Candidate.160c3ed3";
+    static constexpr wchar_t cls[]=L"Wortspur.Candidate.741c54a1";
     int count=0,base=0,active=0,width=0,height=0,lastX=0,lastY=0;
     bool forms=false,blocked=false,chip=false,books=false,remember=true,buffered=false;
     int deferred=0,hover=-100,pressed=-100;

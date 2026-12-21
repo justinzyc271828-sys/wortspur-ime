@@ -4,7 +4,7 @@
 
 An offline German input method for Chinese-speaking learners. Start a sentence in German. When a word is missing, type pinyin, Chinese or English. Pick a form that fits, see a short explanation, then keep writing in the same field.
 
-**Windows 0.4.0 · source preview.** This tree includes the x64 and x86 Windows text services, the desktop wordbook, a browser sample and the offline dictionary data. There is no public installer or store release in this repository.
+**Windows 0.4.1 · development build.** See [the local changes](docs/typing-feedback.md) and the [published 0.4.0 preview](https://github.com/justinzyc271828-sys/wortspur-ime/releases/tag/v0.4.0-preview). This tree includes the x64 and x86 Windows text services, the desktop wordbook, a browser sample and the offline dictionary data. There is no public installer or store release in this repository.
 
 ![A Windows candidate bar offers three verbs for an appointment](docs/images/appointment.png)
 
@@ -12,11 +12,12 @@ Write **Ich möchte einen Termin** and a space. Pause to choose **vereinbaren** 
 
 ## Try it locally
 
-Download the source tree, extract it and open [demo/index.html](demo/index.html) in a browser. Try **约时间**, **坐火车**, **说感受**, **改语法** or **查词形**. No login, network connection, browser extension or Windows registration is needed. To take a single file with you, run `node scripts/preview.cjs` and open `out/Wortspur-Try.html`. This adds the authored bilingual examples. Practice state disappears on refresh.
+Download the source tree, extract it and open [demo/index.html](demo/index.html) in a browser. Try **约时间**, **点咖啡**, **坐火车**, **说感受**, **改语法** or **查词形**. No login, network connection, browser extension or Windows registration is needed. To take a single file with you, run `node scripts/preview.cjs` and open `out/Wortspur-Try-0.4.1.html`. This adds the authored bilingual examples. Practice state disappears on refresh.
 
 | Try this | What to look for |
 | --- | --- |
 | `Ich fahre mit huoche` | **dem Zug** comes first. When **空格选** is visible a space can accept it. Immediate Backspace restores the cue. |
+| `Ich möchte ein Kaffee.` | Check **ein → einen**. A second noun in a short order can share the first verb. |
 | `Ich bin 饿` and `Ich habe 饿` | **hungrig** fits the first frame, **Hunger** the second. |
 | `Ich möchte eine Frage wen` | **stellen** completes the phrase. Review it later as **eine Frage stellen**. |
 | `Ich habe gestern gegangen.` | Pause or select the sentence. Check **habe → bin** before making the change. |
@@ -42,9 +43,9 @@ Use a normal Windows account with PowerShell 7.4+, Visual Studio C++ Build Tools
 pwsh -NoProfile -File scripts/verify.ps1 -NativeInteraction
 ~~~
 
-The checks build both services and exercise temporary controls without installing the keyboard. Start `out/windows-0.4.0/x64/Wortspur.exe` to try the companion. Read the [build guide](docs/development.md) and [security notes](SECURITY.md) before working with system registration. A self-built executable is not publicly trusted.
+The checks build both services and exercise temporary controls without installing the keyboard. Start `out/windows-0.4.1/x64/Wortspur.exe` to try the companion. Read the [build guide](docs/development.md) and [security notes](SECURITY.md) before working with system registration. A self-built executable is not publicly trusted.
 
-The Windows reader covers 140,642 headwords and 466,270 additional forms. The smaller typing vocabulary has 1,618 curated entries, including 24 targeted collocations, plus 6,085 supplemental nouns. The reader does not offer every sense, example or Chinese translation. Grammar support is selective. The [evaluation](docs/evaluation.md) describes the comparison with Microsoft Pinyin and what remains unverified.
+The Windows reader covers 140,642 headwords and 466,270 additional forms. The smaller typing vocabulary has 1,627 curated entries, including 24 targeted collocations, plus 6,085 supplemental nouns. The reader does not offer every sense, example or Chinese translation. Grammar support is selective. The [0.4.0 evaluation](docs/evaluation.md) describes the comparison with Microsoft Pinyin and what remains unverified.
 
 ## License
 

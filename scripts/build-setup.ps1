@@ -1,6 +1,6 @@
 # Embed the final binaries and perform read-only PE and resource checks. No privileged operations.
 . "$PSScriptRoot\msvc.ps1" -Arch x64
-if($variant -cne '0.4.0'){throw 'Use this source only for its own release identity.'}
+if($variant -cne '0.4.1'){throw 'Use this source only for its own release identity.'}
 if($variant -ceq '0.3.0-audit'){throw 'The local compatibility build shares the installed identity. Never install this build.'}
 $Location=$Out
 if(Test-Path -LiteralPath "$Out\Wortspur.cer"){throw 'Sealed release. Set a new WORTSPUR_WINDOWS_VARIANT.'}

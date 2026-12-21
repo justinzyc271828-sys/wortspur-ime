@@ -2,6 +2,6 @@
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <assemblyIdentity type="win32" name="Wortspur.Test.Tsf" version="1.0.0.0" processorArchitecture="*"/>
   <file name="Wortspur.dll">
-    <comClass clsid="{160C3ED3-D0B4-4EA2-8A71-087361D6BCD4}" threadingModel="Apartment"/>
+    <comClass clsid="{741C54A1-21AF-4EF7-9660-528077D4D9FA}" threadingModel="Apartment"/>
   </file>
 </assembly>

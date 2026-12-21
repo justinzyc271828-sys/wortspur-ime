@@ -14,7 +14,7 @@ inline HWND candidate(bool entry=false){
     HWND w=nullptr;
     EnumThreadWindows(GetCurrentThreadId(),[](HWND h,LPARAM out)->BOOL{
         wchar_t name[88]{}; GetClassNameW(h,name,88);
-        if(IsWindowVisible(h)&&!wcscmp(name,L"Wortspur.Candidate.160c3ed3"))*(HWND*)out=h;
+        if(IsWindowVisible(h)&&!wcscmp(name,L"Wortspur.Candidate.741c54a1"))*(HWND*)out=h;
         return TRUE;
     },(LPARAM)&w);
     if(!ownHiddenSurface(w))return nullptr;

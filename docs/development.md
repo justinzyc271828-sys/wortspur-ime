@@ -1,6 +1,6 @@
 # Build and verify
 
-The default build uses the checked-in German data and the vendored QuickJS-NG sources. No package manager, language service, Java server, account, downloaded wordbook or private signer is required. Use a fresh checkout. Avoid parallel builds in one directory because the targets share generated data.
+This branch writes 0.4.1 development outputs to their own paths. The 0.4.0 release and its trust settings are separate. The default build uses the checked-in German data and the vendored QuickJS-NG sources. No package manager, language service, Java server, account, downloaded wordbook or private signer is required. Use a fresh checkout. Avoid parallel builds in one directory because the targets share generated data.
 
 ## Preview the language engine
 
@@ -17,7 +17,7 @@ node tests/practice.cjs
 node tests/readings.cjs
 ~~~
 
-Open `out/Wortspur-Try.html` in a browser. The preview uses no service worker or saved wordbook. Use a normal keyboard in this field to avoid two keyboards acting on it. The generated page embeds the authored bilingual examples. The native Windows reader has a larger vocabulary.
+Open `out/Wortspur-Try-0.4.1.html` in a browser. The preview uses no service worker or saved wordbook. Use a normal keyboard in this field to avoid two keyboards acting on it. The generated page embeds the authored bilingual examples. The native Windows reader has a larger vocabulary.
 
 ## Windows x64 and x86
 
@@ -30,7 +30,7 @@ pwsh -NoProfile -File scripts/verify.ps1 -NativeInteraction
 
 The second command builds both architectures and the companion, validates installer resources and rollback in temporary project folders, runs language, dictionary and storage tests, and exercises TSF, RichEdit and the study window. It does not register the product or change trust. Omit `-NativeInteraction` to skip the interactive control checks. A test may create a temporary thread-local TSF profile on its own thread. No physical keystrokes are sent to an existing window.
 
-Start with `out/windows-0.4.0/x64/Wortspur.exe` for the desktop practice window. It can run without a system install. A build of `WortspurSetup.exe` made this way is unsigned. Its presence is not evidence of public trust. Windows registration requires a trusted deployment process, matching architecture-specific services and administrator access. This preview does not distribute a signing certificate. Keep a matching installer for uninstallation. For a new release identity, update the service and profile GUIDs, names, version resources, activation manifest, scripts and test fixtures together.
+Start with `out/windows-0.4.1/x64/Wortspur.exe` for the desktop practice window. It can run without a system install. A build of `WortspurSetup.exe` made this way is unsigned. Its presence is not evidence of public trust. Windows registration requires a trusted deployment process, matching architecture-specific services and administrator access. This preview does not distribute a signing certificate. Keep a matching installer for uninstallation. For a new release identity, update the service and profile GUIDs, names, version resources, activation manifest, scripts and test fixtures together.
 
 ## What to inspect
 

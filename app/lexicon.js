@@ -41,6 +41,15 @@ Regen|m|-|雨|yu|rain
 Schnee|m|-|雪|xue|snow
 Wetter|n|-|天气|tianqi|weather
 Kaffee|m|Kaffees|咖啡|kafei|coffee
+Schwarztee|m|Schwarztees|红茶|hongcha|black_tea
+Grüntee|m|Grüntees|绿茶|lvcha lücha|green_tea
+Pfefferminztee|m|Pfefferminztees|薄荷茶|bohecha|peppermint_tea mint_tea
+Hafermilch|f|-|燕麦奶|yanmainai|oat_milk
+Espresso|m|Espressos|浓缩咖啡 意式浓缩|nongsuokafei yishinongsuo|espresso
+Cappuccino|m|Cappuccinos|卡布奇诺|kabuqinuo|cappuccino
+Apfelschorle|f|Apfelschorlen|苹果气泡水 苹果汁汽水|pingguoqipaoshui pingguozhiqishui|apple_spritzer
+Brezel|f|Brezeln|碱水结 扭结面包|jianshuijie niujiemianbao|pretzel
+Schnitzel|n|Schnitzel|炸肉排 煎肉排|zharoupai jianroupai|schnitzel cutlet
 Café|n|Cafés|咖啡馆 咖啡店|kafeiguan kafeidian|cafe café
 Tee|m|Tees|茶|cha|tea
 Wasser|n|-|水|shui|water

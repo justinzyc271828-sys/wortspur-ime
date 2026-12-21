@@ -1,6 +1,6 @@
 param([ValidateSet('x64','x86')] [string]$Arch='x64',[switch]$EngineOnly,[switch]$Fast)
 . "$PSScriptRoot\msvc.ps1" -Arch $Arch
-if($variant -cne '0.4.0'){throw 'Use this source only for its own release identity.'}
+if($variant -cne '0.4.1'){throw 'Use this source only for its own release identity.'}
 if(Test-Path -LiteralPath "$Out\Wortspur.cer"){throw 'Sealed release. Set a new WORTSPUR_WINDOWS_VARIANT.'}
 Invoke-WortspurCompiler node.exe @('scripts/bundle.cjs')
 Invoke-WortspurCompiler python.exe @('-X','utf8','-B','scripts/reference.py')

@@ -21,7 +21,7 @@ const page=source.replaceAll('../assets/AppIcon.png','data:image/png;base64,'+pn
   .replace('<link rel="stylesheet" href="preview.css">',()=>'<style>'+style+'</style>')
   .replace('</body>',()=>'<script>'+js+'</script></body>')
   .replace("script-src 'self'; style-src 'self'; img-src 'self' data:","script-src 'sha256-"+hash(js)+"'; style-src 'sha256-"+hash(style)+"'; img-src data:")
-const file=path.join(root,'out','Wortspur-Try.html')
+const file=path.join(root,'out','Wortspur-Try-0.4.1.html')
 if(!page.includes('default-src \'none\'')||/<script src|<(?:link|img)[^>]+(?:href|src)="(?!data:)/.test(page)||/<\/script/i.test(js))throw Error('Unexpected asset or tag')
 fs.mkdirSync(path.dirname(file),{recursive:true})
 fs.writeFileSync(file,page)

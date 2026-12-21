@@ -7,7 +7,7 @@ const articles = {
 }
 const cases = ['一格','四格','三格']
 const weakNouns=new Set('Bär Hase Mensch Patient Junge Student Kollege Kunde Nachbar Gedanke Buchstabe Name Vorname Nachname Geldautomat Fahrkartenautomat Benutzername'.split(' '))
-const bareMass=new Set('Kaffee Tee Wasser Milch Bier Saft Wein Reis Brot Gemüse Obst Zucker Salz Geld Fleisch Musik Fußball Sport Butter Käse Öl'.split(' '))
+const bareMass=new Set('Kaffee Tee Schwarztee Grüntee Pfefferminztee Wasser Milch Hafermilch Bier Saft Wein Reis Brot Gemüse Obst Zucker Salz Geld Fleisch Musik Fußball Sport Butter Käse Öl'.split(' '))
 const auxiliarySein=new Set('fahren gehen kommen bleiben fliegen reisen laufen rennen schwimmen wandern fallen steigen starten landen folgen wachsen passieren werden sein aufstehen umsteigen einsteigen aussteigen ankommen zurückkommen mitkommen umziehen einziehen begegnen losfahren abfahren einschlafen aufwachen'.split(' '))
 const modal=/^(kann|kannst|könnt|können|will|willst|wollen|wollt|muss|musst|müssen|müsst|dürfen|darf|darfst|dürft|soll|sollst|sollen|sollt|möchte|möchtest|möchten|möchtet|werde|wirst|wird|werden|werdet)$/
 const recipient=/^(schreib(?:e|st|t|en)|geb(?:e|t|en)|gib(?:st|t)|sag(?:e|st|t|en)|zeig(?:e|st|t|en)|schick(?:e|st|t|en)|erzähl(?:e|st|t|en)|bring(?:e|st|t|en)|schenk(?:e|st|t|en)|erklär(?:e|st|t|en))$/
@@ -25,6 +25,17 @@ function nominal(e,c,kind=0) {
 }
 const datPrep=/^(mit|bei|aus|zu|von|nach|seit|gegenüber)$/
 const objects=new Map()
+// Polite requests can stand on their own. Other modals need a visible
+// transitive infinitive before assigning a direct object.
+const requestVerb=/^(?:möchte|hätte|moechte|haette)(?:st|t|n)?$/
+function requestsObject(role,after,e){
+  if(!role.subject||!role.word)return false
+  const next=after.match(/^[ \t]+(\p{Ll}+)/u)?.[1]
+  if(next&&infinitives.has(next))return modalClue(role.word)&&(accVerbs.includes(next)||
+    chunksByNoun.get(e.word.toLowerCase())?.some(x=>x.chunk.verb===next))
+  if(next&&/^(?:zu|als|bleiben|werden|sein)$/.test(next))return false
+  return requestVerb.test(role.word)
+}
 const adjStems=new Set(['nächst','erst','letzt','zweit','dritt','ander','eigen','gleich','ganz','einzig'])
 const colors=new Set('rot blau grün gelb weiß schwarz grau braun'.split(' '))
 const modifies=e=>e.pos==='a'&&e.word!=='gern'||e.pos==='x'&&colors.has(e.word)
@@ -96,8 +107,8 @@ function predicate(words,original){
     if(i>1&&functionWord.test(words[i-1])&&/^(?:auf|nach|an|in|aus|bei|vor|seit|mit|von|zu|für)$/.test(words[i-2])){i-=2;continue}
     if(i>0&&functionWord.test(words[i-1])&&/^(?:frau|mann|kind|mutter|vater|bruder|schwester|sohn|tochter|freund|freundin|eltern|kinder)$/.test(w)&&finite.has(words[i-2])){i--;continue}
     if(i>=2&&/^(meiner|meinem|deiner|deinem|seiner|seinem|ihrer|ihrem|dem|der)$/.test(words[i-1])&&recipient.test(words[i-2])){i--;continue}
-    if((persons.test(w)||original&&/^\p{Lu}\p{Ll}+$/u.test(original[i]))&&finite.has(words[i-1]))continue
-    if(finite.has(w)||modal.test(w))return {word:w,subject:persons.test(words[i-1])||persons.test(words[i+1])}
+    if((persons.test(w)||original&&/^\p{Lu}\p{Ll}+$/u.test(original[i]))&&(finite.has(words[i-1])||requestVerb.test(words[i-1])))continue
+    if(finite.has(w)||modal.test(w)||requestVerb.test(w))return {word:w,subject:persons.test(words[i-1])||persons.test(words[i+1])}
     break
   }
   return {}
@@ -226,7 +237,7 @@ function governed(tail,personal=false,original) {
       !/^(?:der|die|das|ein|eine|meine?) \S+ \S+/.test(tail))return [0,'如果这里是主语，用一格。']
   if(personal && recipient.test(v))return [2,'如果是动作的接收人，用三格。']
   if(objects.get(v)===2) return [2,v+' 的对象用三格。']
-  if(objects.get(v)===1 || recipient.test(v) || /^(?:möchte|hätte|würde)(?:n|st|t)?$/.test(v))
+  if(objects.get(v)===1 || recipient.test(v) || requestVerb.test(v) || /^würde(?:n|st|t)?$/.test(v))
     return [1,'直接宾语用四格。',true]
   return [0,'默认给出一格，可展开其他格。']
 }
@@ -422,17 +433,42 @@ function expanded(e,prefix,bounded=false) {
 }
 // Edit only where a local governor is strong enough. With an inverted clause the
 // next noun may be its subject. Two-way prepositions keep both readings.
-function correction(e,prefix,query) {
+function correction(e,prefix,query,right='') {
   const article=e.gender && prefix.match(articleEnd)
   const before=article?prefix.slice(0,-article[0].length):prefix
-  const tail=before.trimEnd().split(/[.!?,\n]/).at(-1).toLowerCase().trim().split(/\s+/).slice(-5)
+  const clause=before.trimEnd().split(/[.!?,;:\n]/).at(-1).trim()
+  let tail=clause.toLowerCase().split(/\s+/).slice(-7)
   const fix=(text,why,back=0)=>({...choice(text,'语法建议',why,back),e,source:'语法'})
   if(e.gender&&!article){
-    const m=prefix.match(/(\p{L}+)\s+(\p{Ll}+?)(e[nmrs]?)([ \t]+)$/u)
+    const m=prefix.match(/(\p{L}+)[ \t]+(\p{Ll}+?)(e[nmrs]?)([ \t]+)$/u)||
+      prefix.match(/\b(der|die|das|den|dem|ein|eine|einem|einer|einen)[ \t]+(\p{Ll}+)()([ \t]+)$/u)
     if(m&&adjStems.has(m[2])&&m[2]+m[3]!=='weiter'){
-      const end=ending(m[1].toLowerCase(),e,query)
-      if(end&&end!==m[3])return fix(m[2]+end+m[4]+query,
+      // Re-evaluate a single familiar adjective together with its determiner.
+      // Never suggest "ein neuer Laptop" as the object of "ich kaufe".
+      const det=m[1].toLowerCase(), singular=query===e.word||e.py.includes(query)||e.zh.includes(query)||e.en.includes(query)
+      if(singular&&/^(?:der|die|das|den|dem|ein|eine|einem|einer|einen)$/.test(det)){
+        const adjusted=correction(e,prefix.slice(0,m.index)+m[1]+' ',query,right)
+        if(adjusted?.back){
+          const [article,noun]=adjusted.text.split(' ')
+          const end=ending(article.toLowerCase(),e,noun)
+          if(end)return fix(article+' '+m[2]+end+m[4]+noun,adjusted.why+' 形容词用 -'+end+'。',m[0].length)
+        }
+      }
+      const end=ending(det,e,singular?e.word:query)
+      if(end&&end!==m[3])return fix(m[2]+end+m[4]+(singular?e.word:query),
           m[1]+' … '+query+'，形容词词尾用 -'+end+'。',m[2].length+m[3].length+m[4].length)
+    }
+  }
+  if(article&&/^(und|oder)$/.test(tail.at(-1))){
+    // In a simple order, a second noun can share the first object's verb.
+    // Require a complete, correctly marked first object and no new predicate.
+    const pair=clause.match(/^(.*) (den|die|das|ein|eine|einen) (\p{Lu}[\p{L}-]*) (?:und|oder)$/u)
+    const first=pair&&heads.get(pair[3])
+    if(first?.gender&&nominal(first,1,Number(pair[2].startsWith('ein')))===pair[2]+' '+pair[3]&&
+       (!right.trim()||/^\s*[,!?.]/.test(right))){
+      const earlier=pair[1].toLowerCase().split(/\s+/).slice(-7)
+      const role=predicate(earlier)
+      if(role.subject&&(requestVerb.test(role.word)||objects.get(role.word)===1))tail=earlier
     }
   }
   const personal=persons
@@ -462,21 +498,25 @@ function correction(e,prefix,query) {
   const subject=tail.at(-2)
   const copula=article && /^(bin|bist|ist|sind|seid)$/.test(prev) && /^(das|dies|es|er|sie|ich|du|wir|ihr)$/.test(subject) &&
     /^(ein|eine|kein|keine|mein|meine|dein|deine|das|die)$/i.test(article[1])
+  let request=false
   if(!prep && !copula){
     const role=predicate(tail)
-    if(!role.subject||!objects.has(role.word)||recipient.test(role.word))return
+    request=!!article&&requestsObject(role,right,e)
+    if(!role.subject||(!objects.has(role.word)&&!request)||recipient.test(role.word))return
     prev=role.word
   }
-  const c=copula?0:governed(tail.join(' '))[0]
+  const c=copula?0:request?1:governed(tail.join(' '))[0]
   if(!c&&!copula)return
   // A dative can be the recipient or beneficiary even next to an accusative
   // verb. 'haben' may be a perfect auxiliary with another verb still to come.
   const clearAccusative=/^(?:lieb|kenn|besuch)(?:e|st|t|en)$/.test(prev)
   const marker=article?.[1]?.toLowerCase()||''
-  const possibleRecipient=marker==='den'||marker.endsWith('em')||
+  const singularOnly=e.gender&&e.gender!=='m'&&e.plural!==e.word&&
+    (query===e.word||e.py.includes(query)||e.zh.includes(query)||e.en.includes(query))
+  const possibleRecipient=marker==='den'&&!singularOnly||marker.endsWith('em')||
     (marker.endsWith('er') && (marker!=='der'||e.gender==='f'))
   if(!prep&&c===1 && (e.pos==='p'?!clearAccusative:possibleRecipient&&(e.gender==='m'||!marker.endsWith('en')||marker==='den')))return
-  const why=copula?'说明身份或类别时用一格。':(pair||prev)+' 接'+cases[c]+'。'
+  const why=copula?'说明身份或类别时用一格。':request?'这里的直接宾语用四格。':(pair||prev)+' 接'+cases[c]+'。'
   if(e.pos==='p'){
     // Do not reinterpret a possible subject or possessive determiner.
     if(![e.word,...e.forms].includes(query) || (query===e.word && !/^(ich|du|er)$/.test(query)) ||
@@ -589,11 +629,32 @@ for(const word of ('gehen kommen bleiben aufstehen aufwachen einschlafen ankomme
 }
 const transit=/^(?:den|einen|meinen|deinen|unseren) (?:Bus|Zug|Flug|Anschluss|ICE|Flieger)$|^(?:die|eine|meine|deine|unsere) (?:Bahn|U-Bahn|Straßenbahn|S-Bahn|Linie)$|^(?:das|ein|mein|unser) (?:Taxi|Flugzeug)$/
 const topics=/^(?:(?:den|dem|der|die|das|einen|einem|einer|ein|eine) )?(?:Musik|Sport|Deutsch|Kunst|Geschichte|Politik|Literatur|Mathematik|Fußball|Reisen|Kurs|Film|Sprache|Kultur|Thema|Buch|Angebot|Wohnung|Stelle|Beruf|Projekt)$/
+// Accept only a complete local clock expression, never an arbitrary
+// digit string, identifier or URL in a sentence-level correction.
+const clockTime=/\bum (?:[01]?\d|2[0-3])(?::[0-5]\d)? Uhr\b/
+const clockShape=s=>/[\d:]/.test(s)?s.replace(clockTime,'um acht Uhr'):s
 function usageFix(t,w,initial) {
   const pos=persons.test(w[0])?1:initial
   const si=pos===1&&!initial?0:pos+1
   if(!persons.test(w[si])||w[si]==='es'||pos>=t.length-1)return
-  const v=w[pos], verb=finite.get(v)?.find(x=>x.forms.includes(v))
+  const v=w[pos]
+  // An early separable particle followed by an unmistakable time phrase,
+  // destination or personal object. Keep ordinary prepositions untouched.
+  const pivot=Math.max(pos,si)+1
+  if(pivot+1<t.length){
+    const form=v+' '+w[pivot]
+    const sep=finite.get(v)?.find(x=>!x.past&&x.forms.includes(form)&&
+      (w[si]==='sie'?[2,5]:[personId[w[si]]]).some(i=>x.forms[i]===form))
+    if(sep){
+      const rest=t.slice(pivot+1), tail=rest.join(' ')
+      const time=/^(?:heute|morgen|später|jetzt|gleich|früh|bald|abends|morgens|(?:heute |morgen )?um (?:ein(?:s)?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)(?: Uhr)?)$/.test(clockShape(tail))
+      const person=sep.e.word==='anrufen'&&/^(?:(?:mich|dich|ihn|sie|uns|euch)|(?:den|die|meine[n]?|deine[n]?) (?:Mutter|Vater|Eltern|Freund|Freundin|Arzt|Chef|Schwester|Bruder))$/.test(tail)
+      const stop=/^(?:einsteigen|aussteigen|umsteigen)$/.test(sep.e.word)&&/^(?:an der (?:nächsten |letzten )?Haltestelle|am (?:Haupt)?[Bb]ahnhof|in \p{Lu}\p{Ll}+)$/.test(tail)
+      if(time||person||stop)return {e:sep.e,text:[...t.slice(0,pivot),...rest,t[pivot]].join(' '),form:tail+' '+t[pivot],
+        why:sep.e.word+' · '+t[pivot]+' 通常放在句末。',source:'语法',label:'语序建议',order:true}
+    }
+  }
+  const verb=finite.get(v)?.find(x=>x.forms.includes(v))
   if(!verb||!agreesWith(v,w[si])||verb.past)return
   const start=Math.max(pos,si)+1, tail=t.slice(start), last=t.at(-1)
   if(!tail.length||tail.some(x=>binding.test(x)||modal.test(x)))return
@@ -652,7 +713,7 @@ function usageFix(t,w,initial) {
   }
 }
 function syntax(text,left,right,mark=''){
-  if(!/^[\p{Script=Latin} -]+(?:, *[\p{Script=Latin} -]+)*$/u.test(text)||
+  if(!/^[\p{Script=Latin} -]+(?:, *[\p{Script=Latin} -]+)*$/u.test(clockShape(text))||
      (left.trim()&&!/[.!?。！？【「『（《“\n]\s*$/.test(left))||
      (right.trim()&&!/^\s*[.?!。！？】」』）》”\n]/.test(right)))return
   const parts=text.split(',')
@@ -726,5 +787,5 @@ function syntax(text,left,right,mark=''){
   }
   return out
 }
-Object.assign(W,{labels,nominative,nominal,conjugate,options,expanded,inflected,cap,modal,modifies,oblique,auxiliarySein,correction,readingLabel,syntax,nounSlot,agreesWith,usage,splitVerb,verbsByName,continuation})
+Object.assign(W,{labels,nominative,nominal,conjugate,options,expanded,inflected,cap,modal,modifies,oblique,auxiliarySein,correction,readingLabel,syntax,nounSlot,agreesWith,usage,splitVerb,verbsByName,continuation,infinitives,clockShape})
 })(globalThis.Wortspur)

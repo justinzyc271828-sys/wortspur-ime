@@ -170,7 +170,7 @@ static int run(const Str& command){
     if(!child){
         const bool admin=IsUserAnAdmin()!=FALSE;
         const Str msg=(remove?Str(L"从电脑移除 Wortspur 德语输入法和写作程序？\n本机词本将保留，证书信任不会被修改。请先关闭正在使用它的程序。"):
-          Str(L"安装 Wortspur 0.4.0 德语输入法和写作程序？\n请先核对安装来源和签名。选中文字查词或检查语法。微信点「德语」输入。")+
+          Str(L"安装 Wortspur 0.4.1 德语输入法和写作程序？\n请先核对安装来源和签名。选中文字查词或检查语法。微信点「德语」输入。")+
           (admin?L"\n安装后用普通账户在写作程序中启用。":L"\n安装后添加到当前账户，默认输入法保持不变。"))+
           L"\n\n"+root+L"\n"+other+L"\n\n此操作将更新本机 TSF 和 COM 注册。";
         if(MessageBoxW(nullptr,msg.c_str(),title,MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION)!=IDYES)return 2;
@@ -213,7 +213,7 @@ static int run(const Str& command){
                 }
                 check(stateCode==12,L"已安装，请在写作程序的「使用说明 → 系统输入法设置」中核对状态。");
             }
-            MessageBoxW(nullptr,L"已添加 Wortspur · Deutsch 0.4.0。\n在任务栏切换输入法。微信点「德语」输入，点候选写入草稿。\n\n请保留本安装程序以便卸载。",title,MB_OK);
+            MessageBoxW(nullptr,L"已添加 Wortspur · Deutsch 0.4.1。\n在任务栏切换输入法。微信点「德语」输入，点候选写入草稿。\n\n请保留本安装程序以便卸载。",title,MB_OK);
             return 0;
         }
     }
