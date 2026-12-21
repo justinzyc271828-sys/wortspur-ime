@@ -1,10 +1,10 @@
 # Wortspur IME
 
-[English](README.md) · [构建说明](docs/development.md) · [实测与限制](docs/evaluation.md)
+[English](README.md) · [构建说明](docs/development.md) · [实测与限制](docs/typing-feedback.md)
 
 一款为中文母语者设计的离线德语输入法。先写你会的部分，想不起的词用拼音、中文或英语代替。选好词形，看一句解释，留在原来的输入框接着写。
 
-**Windows 0.4.1 开发版。** 见[本地修改](docs/typing-feedback.md)及[已发布的 0.4.0 预览版](https://github.com/justinzyc271828-sys/wortspur-ime/releases/tag/v0.4.0-preview)。 仓库包含 x64 和 x86 两套 Windows 输入服务、桌面词本、浏览器体验页和离线词典数据。本次没有面向公众的安装程序或应用商店版本。
+**Windows 0.4.1 源码预览版。** 可以[下载离线体验页](https://github.com/justinzyc271828-sys/wortspur-ime/releases/download/v0.4.1-preview/Wortspur-Try-0.4.1.html)在本机打开，也可以先读[本次更新](docs/typing-feedback.md)。仓库包含 x64 和 x86 两套 Windows 输入服务、桌面词本、浏览器体验页和离线词典数据。本次没有面向公众的安装程序或应用商店版本。
 
 ![输入预约后，候选栏给出三个动作](docs/images/appointment.png)
 
@@ -45,7 +45,7 @@ pwsh -NoProfile -File scripts/verify.ps1 -NativeInteraction
 
 检查会构建两套服务，并在临时控件中测试，不会安装输入法。运行 `out/windows-0.4.1/x64/Wortspur.exe` 可以先试桌面写作和词本。注册输入法前请看[构建说明](docs/development.md)及[安全说明](SECURITY.md)。本地自行构建的程序没有面向公众的可信签名。
 
-Windows 查词覆盖 140,642 个词头和 466,270 个额外词形。打字用的词库有 1,627 条精选条目，其中包括 24 组重点搭配，另有 6,085 个补充名词。部分词条没有中文翻译或例句，语法建议也只覆盖部分规则。[0.4.0 评测记录](docs/evaluation.md)说明了与微软拼音的对比方法和未验证事项。
+Windows 查词覆盖 140,642 个词头和 466,270 个额外词形。打字用的词库有 1,627 条精选条目，其中包括 24 组重点搭配，另有 6,085 个补充名词。部分词条没有中文翻译或例句，语法建议也只覆盖部分规则。详见 [0.4.1 实测与限制](docs/typing-feedback.md)及[早期的 0.4.0 评测记录](docs/evaluation.md)。
 
 ## 许可
 

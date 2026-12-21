@@ -2,16 +2,20 @@
 from pathlib import Path
 from statistics import median
 import csv,json,sys
-directory,mode,pairs,cadence,digest=sys.argv[1:]
+directory,mode,pairs,cadence,digest,*options=sys.argv[1:]
+assert options in ([],['0'],['1'])
+sync=options==['1']
 folder=Path(directory)
 def read(i,arm):
     p=folder/f'side-{i}-{arm}'
     log=p.with_suffix('.txt').read_text(encoding='utf8')
     assert 'sink=1' in log and ('profile=1' in log or arm=='candidate')
+    if options:assert f'synchronized={int(sync)}' in log
     assert 'PASS active TSF profile' in log and 'exact chars=427' in log and f'target={arm} bits=64' in log
     with p.with_suffix('.csv').open(newline='') as f:
         records=[{k:int(v) for k,v in row.items()} for row in csv.DictReader(f)]
     assert len(records)==427 and len({(x['line'],x['step']) for x in records})==427
+    if sync:assert all(y['tick']-x['tick']>=int(cadence)*1000-1 for x,y in zip(records,records[1:]))
     return records
 def latency(row):return (row['dispatch']+row['paint']+row['drain'])/1000
 def stats(samples):
@@ -35,6 +39,7 @@ for i in range(1,int(pairs)+1):
     runs.append(compare(values))
 aligned=[(a,b) for a,b in samples if gap(a,b)<=15]
 result=dict(mode=mode,cadenceMs=int(cadence),dllSha256=digest.lower(),
+            schedule='per-character barrier, minimum cadence' if sync else 'shared initial epoch',
             method='Same-schedule x64 RichEdit WM_CHAR, repaint and immediate queue drain. Pooled median, other quantiles at floor((n-1)*q). No hardware, desktop presentation, composition or user response time.',
             all=compare(samples),within15ms=compare(aligned) if aligned else None,runs=runs)
 (folder/'comparison.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')

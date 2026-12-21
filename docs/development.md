@@ -1,6 +1,6 @@
 # Build and verify
 
-This branch writes 0.4.1 development outputs to their own paths. The 0.4.0 release and its trust settings are separate. The default build uses the checked-in German data and the vendored QuickJS-NG sources. No package manager, language service, Java server, account, downloaded wordbook or private signer is required. Use a fresh checkout. Avoid parallel builds in one directory because the targets share generated data.
+The 0.4.1 build writes to its own directory. The default build uses the checked-in German data and the vendored QuickJS-NG sources. No package manager, language service, Java server, account, downloaded wordbook or private signer is required. Use a fresh checkout. Avoid parallel builds in one directory because the targets share generated data.
 
 ## Preview the language engine
 
@@ -47,4 +47,11 @@ The `--select` and `--extract` switches are editorial rebuilds that require sepa
 
 ## Optional comparison
 
-With the Microsoft Pinyin profile already installed, run `pwsh -NoProfile -File scripts/compare-pinyin.ps1` after the x64 build. The comparison uses two cloaked editor windows on separate threads in separate processes and verifies the active key sink and exact final text. The report under `checks/pinyin-comparison/` includes actual start-time skew and every run. A shared schedule limits time drift, but the processes compete for resources. This does not measure physical key-to-screen latency or Chinese conversion accuracy. Do not run concurrent builds while comparing. Further test boundaries appear in [Evaluation](evaluation.md).
+After building x64, with Microsoft Pinyin already enabled, use a new tag for each test.
+
+~~~powershell
+pwsh -NoProfile -File scripts/compare-pinyin.ps1 -Tag aligned -Synchronize
+pwsh -NoProfile -File scripts/compare-pinyin.ps1 -Tag scheduled
+~~~
+
+The first command waits for both editors before each character and treats the cadence as a minimum interval. The second sets a common start time and lets a delayed editor catch up. Both verify the key sink and exact final text. Look at actual start-time skew before interpreting the results under `checks/pinyin-aligned/` and `checks/pinyin-scheduled/`. Each editor runs in its own process with a cloaked window. The two processes compete for resources. Avoid concurrent builds. Neither test measures physical key-to-screen latency or Chinese conversion accuracy. See the [0.4.1 report](typing-feedback.md).

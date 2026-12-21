@@ -102,6 +102,24 @@ int wmain(int argc,wchar_t** argv){
         const auto wait=_wtoi64(tick)-static_cast<long long>(GetTickCount64());
         if(paired)CHECK(cadence&&loops==1&&wait>=0&&wait<15000);
         const auto epoch0=Clock::now()+std::chrono::milliseconds(paired?wait:0);
+        // In a loaded session a single shared epoch can leave the two
+        // editors seconds apart. Optionally wait for both before each key.
+        wchar_t token[33]{};
+        const auto length=GetEnvironmentVariableW(L"WORTSPUR_LAB_SYNC",token,33);
+        const bool together=length!=0;
+        if(together)CHECK(paired&&length==32&&wcsspn(token,L"0123456789abcdef")==32);
+        auto event=[&](int slot)->HANDLE{
+            if(!together)return nullptr;
+            const S name=S(L"Local\\WortspurTest-")+token+std::to_wstring(slot);
+            return CreateEventW(nullptr,FALSE,FALSE,name.c_str());
+        };
+        // Alternate auto-reset event pairs so a fast peer cannot consume
+        // the following character's notification before both have arrived.
+        AutoHandle one(event(0)),two(event(1)),three(event(2)),four(event(3));
+        if(together)CHECK(one&&two&&three&&four);
+        HANDLE gates[]={one.h,two.h,three.h,four.h};
+        auto earliest=epoch0;
+        printf("synchronized=%d\n",together);
         size_t offset=0;
         std::vector<Sample> all;
         for(int run=0;run<loops;run++){
@@ -112,8 +130,13 @@ int wmain(int argc,wchar_t** argv){
                 offset+=sentence.size()+1;
                 int step=0;
                 for(auto ch:sentence){
-                    const auto due=epoch+std::chrono::milliseconds(cadence*step);
+                    const auto due=together?earliest:epoch+std::chrono::milliseconds(cadence*step);
                     while(cadence&&Clock::now()<due)pump(1);
+                    if(together){
+                        const int slot=(all.size()%2?2:0)+int(microsoft);
+                        CHECK(SetEvent(gates[slot]));
+                        CHECK(WaitForSingleObject(gates[slot^1],10000)==WAIT_OBJECT_0);
+                    }
                     Sample x{run,line,step++,int(ch==L' '?1:ch<=L'@'?2:0)};
                     if(probe)probe(nullptr);
                     ULONG64 cpu1=0,cpu2=0;QueryThreadCycleTime(GetCurrentThread(),&cpu1);
@@ -124,6 +147,7 @@ int wmain(int argc,wchar_t** argv){
                     auto c=Clock::now();
                     pump(0);
                     auto d=Clock::now();
+                    if(together)earliest=a+std::chrono::milliseconds(cadence);
                     QueryThreadCycleTime(GetCurrentThread(),&cpu2);
                     x.late=cadence?us(due,a):0;
                     x.dispatch=us(a,b);x.paint=us(b,c);x.drain=us(c,d);x.cycles=cpu2-cpu1;

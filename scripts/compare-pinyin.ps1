@@ -1,7 +1,7 @@
 # Paired local editor launches. Both processes own only cloaked test windows.
 param([ValidateRange(1,12)][int]$Pairs=4,[ValidateRange(35,180)][int]$Cadence=95,
       [ValidatePattern('^[a-z0-9-]+$')][string]$Tag='comparison',
-      [switch]$Installed,[switch]$Reuse)
+      [switch]$Installed,[switch]$Reuse,[switch]$Synchronize)
 $ErrorActionPreference='Stop'
 $Root=Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $Root
@@ -24,10 +24,11 @@ $hash=(Get-FileHash -LiteralPath $dll).Hash
 foreach($round in 1..$Pairs){
  $order=if($round%4 -in 0,1){@('pinyin',$mode)}else{@($mode,'pinyin')}
  $target=([Environment]::TickCount64+6000).ToString()
+ $pair=if($Synchronize){[guid]::NewGuid().ToString('N')}else{$null}
  $children=foreach($arm in $order){
    $base="$dest\side-$round-$arm"
    $arg=if($arm -eq 'pinyin'){'-'}else{'"'+$dll+'"'}
-   Start-Process -FilePath $exe[$arm] -ArgumentList @($arm,"$Cadence",'1',$arg,"""$base.csv""") -WindowStyle Hidden -PassThru -Environment @{WORTSPUR_LAB_START=$target} -RedirectStandardOutput "$base.txt" -RedirectStandardError "$base.err"
+   Start-Process -FilePath $exe[$arm] -ArgumentList @($arm,"$Cadence",'1',$arg,"""$base.csv""") -WindowStyle Hidden -PassThru -Environment @{WORTSPUR_LAB_START=$target;WORTSPUR_LAB_SYNC=$pair} -RedirectStandardOutput "$base.txt" -RedirectStandardError "$base.err"
  }
  foreach($p in $children){$p.WaitForExit();$p.Refresh()}
  if($children.ExitCode -ne 0){
@@ -37,5 +38,5 @@ foreach($round in 1..$Pairs){
  if($hash -ne (Get-FileHash -LiteralPath $dll).Hash){throw 'Binary was rebuilt during trial'}
  "PASS paired trial $round"
 }
-python -B -X utf8 tests\compare_pinyin.py "$dest" $mode $Pairs $Cadence $hash
+python -B -X utf8 tests\compare_pinyin.py "$dest" $mode $Pairs $Cadence $hash ([int]$Synchronize.IsPresent)
 if($LASTEXITCODE){throw 'Comparison validation failed'}

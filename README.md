@@ -1,10 +1,10 @@
 # Wortspur IME
 
-[简体中文](README.zh-CN.md) · [Try it locally](#try-it-locally) · [Windows build](docs/development.md) · [Evidence and limits](docs/evaluation.md)
+[简体中文](README.zh-CN.md) · [Try it locally](#try-it-locally) · [Windows build](docs/development.md) · [Evidence and limits](docs/typing-feedback.md)
 
 An offline German input method for Chinese-speaking learners. Start a sentence in German. When a word is missing, type pinyin, Chinese or English. Pick a form that fits, see a short explanation, then keep writing in the same field.
 
-**Windows 0.4.1 · development build.** See [the local changes](docs/typing-feedback.md) and the [published 0.4.0 preview](https://github.com/justinzyc271828-sys/wortspur-ime/releases/tag/v0.4.0-preview). This tree includes the x64 and x86 Windows text services, the desktop wordbook, a browser sample and the offline dictionary data. There is no public installer or store release in this repository.
+**Windows 0.4.1 · source preview.** [Download the offline sample](https://github.com/justinzyc271828-sys/wortspur-ime/releases/download/v0.4.1-preview/Wortspur-Try-0.4.1.html) and open it locally, or see [what changed](docs/typing-feedback.md). This tree includes the x64 and x86 Windows text services, the desktop wordbook, a browser sample and the offline dictionary data. There is no public installer or store release in this repository.
 
 ![A Windows candidate bar offers three verbs for an appointment](docs/images/appointment.png)
 
@@ -45,7 +45,7 @@ pwsh -NoProfile -File scripts/verify.ps1 -NativeInteraction
 
 The checks build both services and exercise temporary controls without installing the keyboard. Start `out/windows-0.4.1/x64/Wortspur.exe` to try the companion. Read the [build guide](docs/development.md) and [security notes](SECURITY.md) before working with system registration. A self-built executable is not publicly trusted.
 
-The Windows reader covers 140,642 headwords and 466,270 additional forms. The smaller typing vocabulary has 1,627 curated entries, including 24 targeted collocations, plus 6,085 supplemental nouns. The reader does not offer every sense, example or Chinese translation. Grammar support is selective. The [0.4.0 evaluation](docs/evaluation.md) describes the comparison with Microsoft Pinyin and what remains unverified.
+The Windows reader covers 140,642 headwords and 466,270 additional forms. The smaller typing vocabulary has 1,627 curated entries, including 24 targeted collocations, plus 6,085 supplemental nouns. The reader does not offer every sense, example or Chinese translation. Grammar support is selective. See the [0.4.1 tests and limitations](docs/typing-feedback.md) and the [earlier 0.4.0 evaluation](docs/evaluation.md).
 
 ## License
 
